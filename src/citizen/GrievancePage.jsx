@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
-import { Camera, MapPin, X, ArrowLeft, CheckCircle2 } from 'lucide-react';
-import { Button, Card, ErrorBanner } from '../shared/components/UI';
+import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Camera, MapPin, X, CheckCircle2 } from 'lucide-react';
+import { Button, Card, PageHeader, ErrorBanner } from '../shared/components/UI';
 import LocationPickerMap from '../shared/components/LocationPickerMap';
 import { CITY_CENTER, GRIEVANCE_CATEGORIES } from '../shared/constants';
 import { STRINGS } from '../shared/strings';
@@ -120,29 +120,40 @@ export default function GrievancePage() {
 
   if (submittedReport || savedOffline) {
     return (
-      <Card className="p-6 text-center space-y-4">
-        <div className="w-12 h-12 rounded-full bg-[#E6F6F3] text-[#0F9D8A] flex items-center justify-center mx-auto">
-          <CheckCircle2 className="w-6 h-6" aria-hidden="true" />
+      <Card className="p-8 text-center space-y-4">
+        <div className="w-14 h-14 rounded-2xl bg-[#E5F3ED] border border-accent-soft-border text-accent-text flex items-center justify-center mx-auto">
+          <CheckCircle2 className="w-7 h-7" aria-hidden="true" />
         </div>
-        <h1 className="text-xl font-bold text-[#0B3D5C]">
+        <h1 className="text-xl font-bold text-text m-0">
           {savedOffline ? 'Saved Offline (Not sent yet)' : 'Grievance Submitted'}
         </h1>
         {submittedReport ? (
           <>
-            <p className="text-sm text-[#52606D]">
-              Tracking ID: <strong className="font-mono text-[#0B3D5C]">{submittedReport.trackingId}</strong>
+            <p className="text-sm text-muted m-0">
+              Tracking ID:{' '}
+              <strong className="font-mono tabular-nums text-primary">
+                #{submittedReport.trackingId}
+              </strong>
             </p>
-            <p className="text-xs text-[#52606D]">
-              Routed to <strong>{submittedReport.departmentId?.name || 'assigned ward office'}</strong>.
+            <p className="text-xs text-muted m-0">
+              Routed to{' '}
+              <strong className="text-text">
+                {submittedReport.departmentId?.name || 'assigned ward office'}
+              </strong>
+              .
             </p>
-            <div className="flex flex-col sm:flex-row gap-2 justify-center pt-2">
-              <Button onClick={() => navigate(`/reports/${submittedReport._id}`)}>Track Report</Button>
-              <Button variant="secondary" onClick={() => navigate('/')}>Back to Home</Button>
+            <div className="flex flex-col sm:flex-row gap-2.5 justify-center pt-2">
+              <Button onClick={() => navigate(`/reports/${submittedReport._id}`)}>
+                Track Report
+              </Button>
+              <Button variant="secondary" onClick={() => navigate('/')}>
+                Back to Home
+              </Button>
             </div>
           </>
         ) : (
           <>
-            <p className="text-sm text-[#52606D]">
+            <p className="text-sm text-muted m-0 max-w-sm mx-auto">
               Your report is queued on this device and will upload automatically when your connection returns.
             </p>
             <Button onClick={() => navigate('/reports')}>View My Reports</Button>
@@ -154,29 +165,27 @@ export default function GrievancePage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-2">
-        <Link to="/" aria-label="Back to Home" className="w-10 h-10 rounded-lg hover:bg-[#EBF2F6] inline-flex items-center justify-center text-[#0B3D5C]">
-          <ArrowLeft className="w-5 h-5" />
-        </Link>
-        <div>
-          <h1 className="text-xl font-bold text-[#0B3D5C]">File a Grievance</h1>
-          <p className="text-xs text-[#52606D]">Automatically routed to the responsible ward office.</p>
-        </div>
-      </div>
+      <PageHeader
+        eyebrow="01 / Grievance"
+        title="File a Grievance"
+        description="Automatically routed to the responsible ward office."
+        backTo="/"
+        backLabel="Back to Home"
+      />
 
       <ErrorBanner message={error} />
 
       <form onSubmit={handleSubmit} className="space-y-4">
-        <Card className="p-4 space-y-4">
+        <Card className="p-5 space-y-4">
           <div>
-            <label htmlFor="grv-category" className="block text-sm font-medium text-[#17202A] mb-1">
+            <label htmlFor="grv-category" className="block text-[13px] font-semibold text-text mb-1.5">
               Category
             </label>
             <select
               id="grv-category"
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#CBD5E1] text-sm bg-white"
+              className="control-input"
             >
               {GRIEVANCE_CATEGORIES.map((c) => (
                 <option key={c} value={c}>{c}</option>
@@ -185,7 +194,7 @@ export default function GrievancePage() {
           </div>
 
           <div>
-            <label htmlFor="grv-title" className="block text-sm font-medium text-[#17202A] mb-1">
+            <label htmlFor="grv-title" className="block text-[13px] font-semibold text-text mb-1.5">
               Title
             </label>
             <input
@@ -196,12 +205,12 @@ export default function GrievancePage() {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g., Broken streetlight outside Block C park"
-              className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-[#CBD5E1] text-sm"
+              className="control-input"
             />
           </div>
 
           <div>
-            <label htmlFor="grv-desc" className="block text-sm font-medium text-[#17202A] mb-1">
+            <label htmlFor="grv-desc" className="block text-[13px] font-semibold text-text mb-1.5">
               Description
             </label>
             <textarea
@@ -210,32 +219,37 @@ export default function GrievancePage() {
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Share brief details that help the field crew find and fix it."
-              className="w-full px-3.5 py-2.5 rounded-lg border border-[#CBD5E1] text-sm"
+              className="control-input"
             />
           </div>
         </Card>
 
-        <Card className="p-4 space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-[#17202A]">Photos (up to 3)</h2>
-            <span className="text-xs text-[#52606D]">{files.length}/3 added · compressed on device</span>
+        <Card className="p-5 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-sm font-bold text-text m-0">Photos (up to 3)</h2>
+            <span className="text-xs font-mono tabular-nums text-muted">
+              {files.length}/3 added · compressed on device
+            </span>
           </div>
           <div className="grid grid-cols-3 gap-2.5">
             {previews.map((src, idx) => (
-              <div key={src} className="relative aspect-square rounded-lg overflow-hidden border border-[#E2E8F0]">
+              <div
+                key={src}
+                className="relative aspect-square rounded-xl overflow-hidden border border-border"
+              >
                 <img src={src} alt={`Attachment ${idx + 1}`} className="w-full h-full object-cover" />
                 <button
                   type="button"
                   onClick={() => removePhoto(idx)}
                   aria-label={`Remove photo ${idx + 1}`}
-                  className="absolute top-1 right-1 w-7 h-7 rounded-full bg-black/65 text-white flex items-center justify-center cursor-pointer"
+                  className="absolute top-1.5 right-1.5 w-7 h-7 rounded-full bg-[#14171D]/80 text-white flex items-center justify-center cursor-pointer hover:bg-[#14171D]"
                 >
-                  <X className="w-4 h-4" />
+                  <X className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>
               </div>
             ))}
             {files.length < 3 && (
-              <label className="aspect-square rounded-lg border-2 border-dashed border-[#CBD5E1] hover:border-[#0B3D5C] flex flex-col items-center justify-center text-[#52606D] cursor-pointer text-xs font-medium gap-1">
+              <label className="aspect-square rounded-xl border-2 border-dashed border-[#B9B4A6] bg-surface-subtle hover:border-[#A84D31] hover:bg-[#F8EAE4]/40 flex flex-col items-center justify-center text-muted hover:text-[#A84D31] cursor-pointer text-xs font-semibold gap-1.5 transition-colors">
                 <Camera className="w-5 h-5" aria-hidden="true" />
                 <span>Add photo</span>
                 <input
@@ -250,15 +264,17 @@ export default function GrievancePage() {
           </div>
         </Card>
 
-        <Card className="p-4 space-y-3">
+        <Card className="p-5 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold text-[#17202A]">Location</h2>
+            <h2 className="text-sm font-bold text-text m-0">Location</h2>
             <Button size="sm" variant="secondary" loading={locLoading} onClick={handleUseMyLocation}>
-              <MapPin className="w-4 h-4" aria-hidden="true" />
+              <MapPin className="w-4 h-4 text-accent-text" aria-hidden="true" />
               Use my GPS
             </Button>
           </div>
-          <p className="text-xs text-[#52606D]">{STRINGS.locationConsent.reason}</p>
+          <p className="text-xs text-muted leading-relaxed m-0">
+            {STRINGS.locationConsent.reason}
+          </p>
           <LocationPickerMap
             lat={lat}
             lng={lng}
@@ -271,7 +287,7 @@ export default function GrievancePage() {
             onAddressChange={(label) => setAddress(label)}
           />
           <div>
-            <label htmlFor="grv-address" className="block text-xs font-medium text-[#52606D] mb-1">
+            <label htmlFor="grv-address" className="block text-xs font-semibold text-muted mb-1.5">
               Landmark or address (optional)
             </label>
             <input
@@ -280,12 +296,12 @@ export default function GrievancePage() {
               value={address}
               onChange={(e) => setAddress(e.target.value)}
               placeholder={`${lat.toFixed(4)}, ${lng.toFixed(4)}`}
-              className="w-full px-3 py-2 min-h-[44px] rounded-lg border border-[#CBD5E1] text-sm"
+              className="control-input"
             />
           </div>
         </Card>
 
-        <Button type="submit" loading={submitting} className="w-full" size="lg">
+        <Button type="submit" variant="terracotta" loading={submitting} className="w-full" size="lg">
           {user ? 'Submit Grievance' : 'Sign in & Submit Grievance'}
         </Button>
       </form>

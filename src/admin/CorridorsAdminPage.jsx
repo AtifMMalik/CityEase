@@ -10,21 +10,21 @@ import api from '../api/client';
 
 const ambIcon = L.divIcon({
   className: '',
-  html: `<div class="ambulance-marker" style="width:20px;height:20px;border-radius:50%;background:#D64045;border:3px solid #fff;"></div>`,
+  html: `<div class="ambulance-marker" style="width:20px;height:20px;border-radius:50%;background:#C02E34;border:3px solid #fff;"></div>`,
   iconSize: [20, 20],
   iconAnchor: [10, 10],
 });
 
 const originPinIcon = L.divIcon({
   className: '',
-  html: `<div style="width:28px;height:28px;border-radius:50%;background:#0B3D5C;border:3px solid #fff;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,0.3);">A</div>`,
+  html: `<div style="width:28px;height:28px;border-radius:50%;background:#162B44;border:3px solid #fff;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,0.3);">A</div>`,
   iconSize: [28, 28],
   iconAnchor: [14, 14],
 });
 
 const destPinIcon = L.divIcon({
   className: '',
-  html: `<div style="width:28px;height:28px;border-radius:50%;background:#0F9D8A;border:3px solid #fff;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,0.3);">B</div>`,
+  html: `<div style="width:28px;height:28px;border-radius:50%;background:#0E7C6B;border:3px solid #fff;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,0.3);">B</div>`,
   iconSize: [28, 28],
   iconAnchor: [14, 14],
 });
@@ -130,7 +130,7 @@ function CorridorPinPicker({
   const previewLatLngs = (previewRoute?.coordinates || []).map(([lng, lat]) => [lat, lng]);
 
   return (
-    <div className="rounded-lg overflow-hidden border border-[#CBD5E1] h-64">
+    <div className="rounded-lg overflow-hidden border border-[#8A877E] h-64">
       <MapContainer center={[centerLat, centerLng]} zoom={12} style={{ height: '100%', width: '100%' }}>
         <TileLayer attribution="&copy; OpenStreetMap" url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
         <MapResizeFix trigger={dialogOpen} />
@@ -152,7 +152,7 @@ function CorridorPinPicker({
             </CircleMarker>
           </>
         )}
-        {previewLatLngs.length > 1 && <Polyline positions={previewLatLngs} color="#0F9D8A" weight={4} opacity={0.85} />}
+        {previewLatLngs.length > 1 && <Polyline positions={previewLatLngs} color="#0E7C6B" weight={4} opacity={0.85} />}
         <Marker
           position={[Number(originLat), Number(originLng)]}
           icon={originPinIcon}
@@ -393,8 +393,8 @@ export default function CorridorsAdminPage() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-[#0B3D5C]">Green Corridors</h1>
-          <p className="text-sm text-[#52606D]">
+          <h1 className="text-2xl font-bold text-primary">Green Corridors</h1>
+          <p className="text-sm text-muted">
             Forward look-ahead zone <code className="font-mono">max(500m, speed × 120s)</code> with 100 m buffer.
           </p>
         </div>
@@ -403,7 +403,7 @@ export default function CorridorsAdminPage() {
         </Button>
       </div>
 
-      {msg && <div className="p-3 rounded-lg bg-[#E6F6F3] border border-[#9ADACD] text-xs font-medium text-[#0B6E5F]">{msg}</div>}
+      {msg && <div className="p-3 rounded-lg bg-accent-soft border border-accent-soft-border text-xs font-medium text-accent-text">{msg}</div>}
       <ErrorBanner message={error} />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
@@ -416,25 +416,25 @@ export default function CorridorsAdminPage() {
               onClick={() => setSelected(c)}
               className={`w-full text-left p-3 rounded-lg border transition-colors cursor-pointer ${
                 selected?._id === c._id
-                  ? 'border-[#0B3D5C] bg-[#EBF2F6]'
-                  : 'border-[#E2E8F0] hover:border-[#94A3B8]'
+                  ? 'border-primary bg-primary-soft'
+                  : 'border-border hover:border-border-strong'
               }`}
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="font-semibold text-sm text-[#17202A] truncate">{c.name}</span>
+                <span className="font-semibold text-sm text-text truncate">{c.name}</span>
                 <span
                   className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded ${
                     c.status === 'active'
-                      ? 'bg-[#FCEBEC] text-[#B83236]'
+                      ? 'bg-emergency-soft text-emergency-text'
                       : c.status === 'signal_lost'
-                      ? 'bg-[#FDF5E3] text-[#8C5E04]'
-                      : 'bg-[#F1F5F9] text-[#52606D]'
+                      ? 'bg-warning-soft text-warning-text'
+                      : 'bg-surface-muted text-muted'
                   }`}
                 >
                   {c.status.replace('_', ' ')}
                 </span>
               </div>
-              <div className="text-xs text-[#52606D] mt-1">
+              <div className="text-xs text-muted mt-1">
                 Alerted: <strong>{c.alertedCount || 0}</strong> · {((c.distanceMeters || 0) / 1000).toFixed(1)} km
               </div>
             </button>
@@ -446,10 +446,10 @@ export default function CorridorsAdminPage() {
           {selected && (
             <Card className="p-3 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-4 text-xs">
-                <span className="inline-flex items-center gap-1 font-semibold text-[#0B3D5C]">
-                  <Ambulance className="w-4 h-4 text-[#D64045]" /> {selected.status.replace('_', ' ').toUpperCase()}
+                <span className="inline-flex items-center gap-1 font-semibold text-primary">
+                  <Ambulance className="w-4 h-4 text-emergency" /> {selected.status.replace('_', ' ').toUpperCase()}
                 </span>
-                <span>Alerted: <strong className="text-[#0F9D8A]">{selected.alertedCount || 0}</strong></span>
+                <span>Alerted: <strong className="text-accent-text">{selected.alertedCount || 0}</strong></span>
                 <span>Look-ahead: <strong>{selected.lookAheadMeters || 500} m</strong></span>
                 {selected.distanceToDestinationMeters != null && (
                   <span>To Dest: <strong>{selected.distanceToDestinationMeters} m</strong></span>
@@ -469,7 +469,7 @@ export default function CorridorsAdminPage() {
                   variant="secondary"
                   onClick={() => setDeleteTarget(selected)}
                   aria-label={`Delete corridor ${selected.name}`}
-                  className="text-[#8E2226] border-[#F2B8BA] hover:bg-[#FCEBEC]"
+                  className="text-emergency-text border-emergency-border hover:bg-emergency-soft"
                 >
                   <Trash2 className="w-3.5 h-3.5" aria-hidden="true" /> Delete
                 </Button>
@@ -477,15 +477,15 @@ export default function CorridorsAdminPage() {
             </Card>
           )}
 
-          <div className="relative rounded-lg overflow-hidden border border-[#CBD5E1] h-[440px]">
+          <div className="relative rounded-lg overflow-hidden border border-[#8A877E] h-[440px]">
             <button
               type="button"
               onClick={() => setRecenterTick((t) => t + 1)}
               aria-label="Recenter map on corridor route"
               title="Recenter on route"
-              className="absolute top-3 right-3 z-[400] inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/95 hover:bg-white border border-[#CBD5E1] shadow-md text-xs font-semibold text-[#0B3D5C] cursor-pointer"
+              className="absolute top-3 right-3 z-[400] inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/95 hover:bg-white border border-[#8A877E] shadow-md text-xs font-semibold text-primary cursor-pointer"
             >
-              <Crosshair className="w-4 h-4 text-[#0F9D8A]" aria-hidden="true" />
+              <Crosshair className="w-4 h-4 text-accent-text" aria-hidden="true" />
               Recenter
             </button>
             <MapContainer center={ambPos} zoom={13} style={{ height: '100%', width: '100%' }}>
@@ -511,11 +511,11 @@ export default function CorridorsAdminPage() {
                   </CircleMarker>
                 </>
               )}
-              {routeLatLngs.length > 1 && <Polyline positions={routeLatLngs} color="#0B3D5C" weight={4} />}
+              {routeLatLngs.length > 1 && <Polyline positions={routeLatLngs} color="#162B44" weight={4} />}
               {zoneLatLngs && (
                 <Polygon
                   positions={zoneLatLngs}
-                  pathOptions={{ color: '#0F9D8A', fillColor: '#0F9D8A', fillOpacity: 0.25, weight: 2 }}
+                  pathOptions={{ color: '#0E7C6B', fillColor: '#0E7C6B', fillOpacity: 0.25, weight: 2 }}
                 />
               )}
               {simUsers.map((u) => {
@@ -528,8 +528,8 @@ export default function CorridorsAdminPage() {
                     center={pos}
                     radius={7}
                     pathOptions={{
-                      color: isAlerted ? '#D64045' : '#0B3D5C',
-                      fillColor: isAlerted ? '#D64045' : '#64748B',
+                      color: isAlerted ? '#C02E34' : '#162B44',
+                      fillColor: isAlerted ? '#C02E34' : '#64748B',
                       fillOpacity: 0.9,
                       weight: 2,
                     }}
@@ -545,8 +545,8 @@ export default function CorridorsAdminPage() {
               <Marker position={ambPos} icon={ambIcon} />
             </MapContainer>
           </div>
-          <p className="text-xs text-[#52606D] flex items-center gap-3">
-            <span className="inline-flex items-center gap-1"><Radio className="w-3.5 h-3.5 text-[#D64045]" /> Red dot = alerted citizen</span>
+          <p className="text-xs text-muted flex items-center gap-3">
+            <span className="inline-flex items-center gap-1"><Radio className="w-3.5 h-3.5 text-emergency" /> Red dot = alerted citizen</span>
             <span>Slate dot = not alerted (far/off-corridor)</span>
             <span>Teal zone = live look-ahead buffer</span>
           </p>
@@ -563,22 +563,22 @@ export default function CorridorsAdminPage() {
       >
         <form onSubmit={handleCreate} className="space-y-3.5">
           <div>
-            <label htmlFor="cor-name" className="block text-xs font-medium text-[#17202A] mb-1">Corridor name</label>
-            <input id="cor-name" required value={name} onChange={(e) => setName(e.target.value)} className="w-full px-3 py-2 min-h-[40px] rounded-lg border border-[#CBD5E1] text-sm" />
+            <label htmlFor="cor-name" className="block text-xs font-medium text-text mb-1">Corridor name</label>
+            <input id="cor-name" required value={name} onChange={(e) => setName(e.target.value)} className="w-full px-3 py-2 min-h-[40px] rounded-lg border border-[#8A877E] text-sm" />
           </div>
 
           {/* Interactive Pin Mode Toggle */}
           <div className="space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-medium text-[#17202A]">Tap map or drag pins to set Origin &amp; Destination</span>
+              <span className="text-xs font-medium text-text">Tap map or drag pins to set Origin &amp; Destination</span>
               <div className="flex gap-1.5" role="group" aria-label="Choose which map pin to place">
                 <button
                   type="button"
                   onClick={() => setActivePin('origin')}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer transition-colors ${
                     activePin === 'origin'
-                      ? 'bg-[#0B3D5C] text-white border-[#0B3D5C]'
-                      : 'bg-white text-[#0B3D5C] border-[#CBD5E1] hover:bg-[#EBF2F6]'
+                      ? 'bg-primary text-white border-primary'
+                      : 'bg-white text-primary border-[#8A877E] hover:bg-primary-soft'
                   }`}
                 >
                   <MapPin className="w-3.5 h-3.5" aria-hidden="true" />
@@ -589,8 +589,8 @@ export default function CorridorsAdminPage() {
                   onClick={() => setActivePin('dest')}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer transition-colors ${
                     activePin === 'dest'
-                      ? 'bg-[#0F9D8A] text-white border-[#0F9D8A]'
-                      : 'bg-white text-[#0F9D8A] border-[#CBD5E1] hover:bg-[#E6F6F3]'
+                      ? 'bg-accent text-white border-accent'
+                      : 'bg-white text-accent-text border-[#8A877E] hover:bg-accent-soft'
                   }`}
                 >
                   <MapPin className="w-3.5 h-3.5" aria-hidden="true" />
@@ -634,32 +634,32 @@ export default function CorridorsAdminPage() {
             )}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <div className={`p-2.5 rounded-lg border text-xs ${activePin === 'origin' ? 'border-[#0B3D5C] bg-[#EBF2F6]/60' : 'border-[#E2E8F0] bg-[#F8FAFC]'}`}>
-                <label htmlFor="cor-origin-label" className="block font-semibold text-[#0B3D5C] mb-1">
+              <div className={`p-2.5 rounded-lg border text-xs ${activePin === 'origin' ? 'border-primary bg-primary-soft/60' : 'border-border bg-surface-subtle'}`}>
+                <label htmlFor="cor-origin-label" className="block font-semibold text-primary mb-1">
                   Origin (A) Label
                 </label>
                 <input
                   id="cor-origin-label"
                   value={originLabel}
                   onChange={(e) => setOriginLabel(e.target.value)}
-                  className="w-full px-2.5 py-1.5 rounded border border-[#CBD5E1] bg-white text-xs mb-1"
+                  className="w-full px-2.5 py-1.5 rounded border border-[#8A877E] bg-white text-xs mb-1"
                 />
-                <div className="font-mono text-[11px] text-[#52606D]">
+                <div className="font-mono text-[11px] text-muted">
                   Pin: {Number(originLat).toFixed(5)}, {Number(originLng).toFixed(5)}
                 </div>
               </div>
 
-              <div className={`p-2.5 rounded-lg border text-xs ${activePin === 'dest' ? 'border-[#0F9D8A] bg-[#E6F6F3]/70' : 'border-[#E2E8F0] bg-[#F8FAFC]'}`}>
-                <label htmlFor="cor-dest-label" className="block font-semibold text-[#0F9D8A] mb-1">
+              <div className={`p-2.5 rounded-lg border text-xs ${activePin === 'dest' ? 'border-accent bg-accent-soft/70' : 'border-border bg-surface-subtle'}`}>
+                <label htmlFor="cor-dest-label" className="block font-semibold text-accent-text mb-1">
                   Destination (B) Label
                 </label>
                 <input
                   id="cor-dest-label"
                   value={destLabel}
                   onChange={(e) => setDestLabel(e.target.value)}
-                  className="w-full px-2.5 py-1.5 rounded border border-[#CBD5E1] bg-white text-xs mb-1"
+                  className="w-full px-2.5 py-1.5 rounded border border-[#8A877E] bg-white text-xs mb-1"
                 />
-                <div className="font-mono text-[11px] text-[#52606D]">
+                <div className="font-mono text-[11px] text-muted">
                   Pin: {Number(destLat).toFixed(5)}, {Number(destLng).toFixed(5)}
                 </div>
               </div>
@@ -672,17 +672,17 @@ export default function CorridorsAdminPage() {
 
           {routes.length > 0 && (
             <div className="space-y-1.5">
-              <div className="text-xs font-semibold text-[#52606D]">Choose Route Alternative</div>
+              <div className="text-xs font-semibold text-muted">Choose Route Alternative</div>
               {routes.map((r, idx) => (
-                <label key={idx} className="flex items-center gap-2 p-2.5 rounded-lg border border-[#E2E8F0] cursor-pointer text-xs">
+                <label key={idx} className="flex items-center gap-2 p-2.5 rounded-lg border border-border cursor-pointer text-xs">
                   <input
                     type="radio"
                     name="routeChoice"
                     checked={pickedRouteIdx === idx}
                     onChange={() => setPickedRouteIdx(idx)}
                   />
-                  <span className="font-medium text-[#17202A]">{r.label}</span>
-                  <span className="ml-auto text-[#52606D]">
+                  <span className="font-medium text-text">{r.label}</span>
+                  <span className="ml-auto text-muted">
                     {(r.distanceMeters / 1000).toFixed(1)} km · ~{Math.round(r.durationSeconds / 60)} min
                   </span>
                 </label>
@@ -691,8 +691,8 @@ export default function CorridorsAdminPage() {
           )}
 
           <div>
-            <label htmlFor="cor-driver" className="block text-xs font-medium text-[#17202A] mb-1">Assign Driver</label>
-            <select id="cor-driver" value={driverId} onChange={(e) => setDriverId(e.target.value)} className="w-full px-3 py-2 min-h-[40px] rounded-lg border border-[#CBD5E1] text-sm bg-white">
+            <label htmlFor="cor-driver" className="block text-xs font-medium text-text mb-1">Assign Driver</label>
+            <select id="cor-driver" value={driverId} onChange={(e) => setDriverId(e.target.value)} className="w-full px-3 py-2 min-h-[40px] rounded-lg border border-[#8A877E] text-sm bg-white">
               <option value="">Unassigned</option>
               {drivers.map((d) => <option key={d._id} value={d._id}>{d.name}</option>)}
             </select>
@@ -711,7 +711,7 @@ export default function CorridorsAdminPage() {
         maxWidth="max-w-md"
       >
         <div className="space-y-4">
-          <p className="text-sm text-[#17202A] m-0">
+          <p className="text-sm text-text m-0">
             Are you sure you want to permanently delete{' '}
             <strong>{deleteTarget?.name}</strong>? Any active simulation for this route will be stopped.
           </p>

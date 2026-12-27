@@ -3,7 +3,7 @@ import { MapContainer, TileLayer, Circle, Polygon, Tooltip, useMap } from 'react
 import L from 'leaflet';
 import 'leaflet.heat';
 import { Crosshair } from 'lucide-react';
-import { Card, ErrorBanner, LoadingState } from '../shared/components/UI';
+import { Card, PageHeader, ErrorBanner, LoadingState } from '../shared/components/UI';
 import { useAuth } from '../context/AuthContext';
 import api from '../api/client';
 
@@ -141,93 +141,93 @@ export default function HeatmapsAdminPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-[#0B3D5C]">Jammu Hotspot Map</h1>
-          <p className="text-sm text-[#52606D]">
-            As complaints rise at a spot, its marker grows slightly larger and turns brighter red. Hover any dot for full details.
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        eyebrow="Spatial Intelligence"
+        title="Jammu Hotspot Map"
+        description="As complaints rise at a spot, its marker grows slightly larger and turns brighter red. Hover any dot for full details."
+      />
 
       {/* Filter Bar */}
-      <Card className="p-3 flex flex-wrap items-center gap-2.5">
-        <div className="flex gap-1.5" role="group" aria-label="Map layer">
-          {[
-            { key: 'garbage', label: 'Garbage' },
-            { key: 'grievance', label: 'Grievances' },
-            ...(canViewCrime ? [{ key: 'crime', label: 'Crime (Restricted)' }] : []),
-          ].map((l) => (
-            <button
-              key={l.key}
-              type="button"
-              onClick={() => {
-                setLoading(true);
-                setLayer(l.key);
-              }}
-              className={`px-3 py-1.5 min-h-[38px] rounded-lg text-xs font-medium cursor-pointer border ${
-                layer === l.key
-                  ? 'bg-[#0B3D5C] text-white border-[#0B3D5C]'
-                  : 'bg-white text-[#52606D] border-[#CBD5E1] hover:border-[#0B3D5C]'
-              }`}
-            >
-              {l.label}
-            </button>
-          ))}
-        </div>
+      <search>
+        <Card className="p-3.5 flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Map layer">
+            {[
+              { key: 'garbage', label: 'Garbage' },
+              { key: 'grievance', label: 'Grievances' },
+              ...(canViewCrime ? [{ key: 'crime', label: 'Crime (Restricted)' }] : []),
+            ].map((l) => (
+              <button
+                key={l.key}
+                type="button"
+                aria-pressed={layer === l.key}
+                onClick={() => {
+                  setLoading(true);
+                  setLayer(l.key);
+                }}
+                className={`px-3.5 py-1.5 min-h-[38px] rounded-full text-xs font-semibold cursor-pointer border transition-colors ${
+                  layer === l.key
+                    ? 'bg-primary text-white border-primary'
+                    : 'bg-white text-muted border-border-strong/60 hover:border-primary hover:text-text'
+                }`}
+              >
+                {l.label}
+              </button>
+            ))}
+          </div>
 
-        <select
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-          aria-label="Filter by status"
-          className="px-3 py-1.5 min-h-[38px] rounded-lg border border-[#CBD5E1] text-xs bg-white"
-        >
-          <option value="">All Status</option>
-          <option value="open">Has Active / Open</option>
-          <option value="resolved">Has Resolved</option>
-          <option value="rejected">Has Rejected</option>
-        </select>
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            aria-label="Filter by status"
+            className="control-compact text-xs"
+          >
+            <option value="">All Status</option>
+            <option value="open">Has Active / Open</option>
+            <option value="resolved">Has Resolved</option>
+            <option value="rejected">Has Rejected</option>
+          </select>
 
-        <input
-          type="date"
-          value={from}
-          onChange={(e) => setFrom(e.target.value)}
-          aria-label="From date"
-          className="px-2.5 py-1.5 min-h-[38px] rounded-lg border border-[#CBD5E1] text-xs"
-        />
-        <input
-          type="date"
-          value={to}
-          onChange={(e) => setTo(e.target.value)}
-          aria-label="To date"
-          className="px-2.5 py-1.5 min-h-[38px] rounded-lg border border-[#CBD5E1] text-xs"
-        />
-
-        <label className="inline-flex items-center gap-1.5 text-xs text-[#17202A] cursor-pointer ml-auto">
           <input
-            type="checkbox"
-            checked={showPolygons}
-            onChange={(e) => setShowPolygons(e.target.checked)}
-            className="accent-[#0B3D5C]"
+            type="date"
+            value={from}
+            onChange={(e) => setFrom(e.target.value)}
+            aria-label="From date"
+            className="control-compact text-xs tabular-nums"
           />
-          Show ward polygons
-        </label>
-      </Card>
+          <input
+            type="date"
+            value={to}
+            onChange={(e) => setTo(e.target.value)}
+            aria-label="To date"
+            className="control-compact text-xs tabular-nums"
+          />
+
+          <label className="inline-flex items-center gap-2 text-xs font-medium text-text cursor-pointer ml-auto">
+            <input
+              type="checkbox"
+              checked={showPolygons}
+              onChange={(e) => setShowPolygons(e.target.checked)}
+              className="w-4 h-4 accent-primary"
+            />
+            Show ward polygons
+          </label>
+        </Card>
+      </search>
 
       <ErrorBanner message={error} />
 
       {/* Map Container */}
-      <div className="relative rounded-xl overflow-hidden border border-[#E2E8F0] shadow-xs h-[580px] bg-[#f4f4f2]">
+      <div className="relative rounded-2xl overflow-hidden border border-border shadow-[0_1px_3px_rgba(20,23,29,0.06)] h-[580px] bg-[#ECEBE6]">
         {/* Floating Summary Pill (Active | Reports) */}
-        <div className="absolute top-3 left-3 z-[400] bg-white/95 backdrop-blur-sm border border-[#E2E8F0] rounded-xl px-4 py-2 shadow-sm flex items-center gap-3 text-sm">
+        <div className="absolute top-3 left-3 z-[400] bg-white/95 backdrop-blur-sm border border-border rounded-xl px-4 py-2 shadow-sm flex items-center gap-3 text-sm">
           <div className="flex items-baseline gap-1.5">
-            <span className="text-lg font-bold text-[#DC2626] tabular-nums">{totalActive}</span>
-            <span className="text-xs text-[#52606D] font-medium">Active</span>
+            <span className="text-lg font-bold text-emergency tabular-nums">{totalActive}</span>
+            <span className="text-xs text-muted font-medium">Active</span>
           </div>
-          <span className="h-5 w-px bg-[#E2E8F0]" aria-hidden="true" />
+          <span className="h-5 w-px bg-[#E3E1DA]" aria-hidden="true" />
           <div className="flex items-baseline gap-1.5">
-            <span className="text-lg font-bold text-[#EA580C] tabular-nums">{totalReports}</span>
-            <span className="text-xs text-[#52606D] font-medium">Reports</span>
+            <span className="text-lg font-bold text-[#A84D31] tabular-nums">{totalReports}</span>
+            <span className="text-xs text-muted font-medium">Reports</span>
           </div>
         </div>
 
@@ -237,14 +237,14 @@ export default function HeatmapsAdminPage() {
           onClick={() => setRecenterTick((t) => t + 1)}
           aria-label="Recenter map on Jammu"
           title="Recenter on Jammu"
-          className="absolute top-3 right-3 z-[400] inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/95 hover:bg-white border border-[#E2E8F0] shadow-sm text-xs font-semibold text-[#17202A] cursor-pointer"
+          className="absolute top-3 right-3 z-[400] inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/95 hover:bg-white border border-border-strong/60 shadow-sm text-xs font-semibold text-text cursor-pointer"
         >
-          <Crosshair className="w-4 h-4 text-[#DC2626]" aria-hidden="true" />
+          <Crosshair className="w-4 h-4 text-emergency" aria-hidden="true" />
           Recenter
         </button>
 
         {/* Compact Dot Scale Legend */}
-        <div className="absolute bottom-4 left-4 z-[400] bg-white/95 backdrop-blur-sm border border-[#E2E8F0] rounded-xl px-3.5 py-2 shadow-sm flex items-center gap-3 text-[11px] text-[#52606D]">
+        <div className="absolute bottom-4 left-4 z-[400] bg-white/95 backdrop-blur-sm border border-border rounded-xl px-3.5 py-2 shadow-sm flex items-center gap-3 text-[11px] font-mono text-muted">
           <span className="inline-flex items-center gap-1.5">
             <span className="inline-block w-3 h-3 rounded-full bg-[#F5B014] ring-2 ring-white shadow-xs" />
             1
@@ -305,7 +305,7 @@ export default function HeatmapsAdminPage() {
                 const coords = d.jurisdiction?.coordinates?.[0];
                 if (!coords) return null;
                 const color =
-                  d.type === 'police' ? '#0B3D5C' : d.type === 'vigilance' ? '#8C5E04' : '#0F9D8A';
+                  d.type === 'police' ? '#162B44' : d.type === 'vigilance' ? '#7A4F02' : '#0E7C6B';
                 return (
                   <Polygon
                     key={d._id}
@@ -340,7 +340,7 @@ export default function HeatmapsAdminPage() {
                   <Tooltip direction="top" offset={[0, -6]} opacity={0.98}>
                     <div className="min-w-[200px] text-xs leading-snug p-0.5">
                       <div className="flex items-center justify-between gap-3 border-b border-[#E2E8F0] pb-1 mb-1.5">
-                        <span className="font-bold text-[#17202A]">Hotspot</span>
+                        <span className="font-bold text-text">Hotspot</span>
                         <span
                           className="px-2 py-0.5 rounded-full font-bold text-white text-[10px]"
                           style={{ backgroundColor: color }}
@@ -350,13 +350,13 @@ export default function HeatmapsAdminPage() {
                       </div>
 
                       {spot.address && (
-                        <div className="text-[11px] text-[#52606D] mb-1.5 truncate max-w-[230px]">
+                        <div className="text-[11px] text-muted mb-1.5 truncate max-w-[230px]">
                           {spot.address}
                         </div>
                       )}
 
                       <div className="mb-1.5">
-                        <div className="font-semibold text-[#52606D] text-[10px] uppercase tracking-wider mb-0.5">
+                        <div className="font-semibold text-muted text-[10px] uppercase tracking-wider mb-0.5">
                           Category Breakdown
                         </div>
                         <ul className="m-0 p-0 list-none space-y-0.5">
@@ -369,7 +369,7 @@ export default function HeatmapsAdminPage() {
                         </ul>
                       </div>
 
-                      <div className="flex items-center gap-2.5 pt-1 border-t border-[#E2E8F0] text-[10px] text-[#52606D]">
+                      <div className="flex items-center gap-2.5 pt-1 border-t border-border text-[10px] text-muted">
                         <span>Open: <strong>{spot.statuses.open}</strong></span>
                         <span>Resolved: <strong>{spot.statuses.resolved}</strong></span>
                         {spot.statuses.rejected > 0 && (

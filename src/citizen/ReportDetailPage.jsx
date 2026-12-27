@@ -1,7 +1,14 @@
-import React, { useEffect, useState, useCallback } from 'react';
-import { useParams, Link } from 'react-router-dom';
-import { ArrowLeft, Send, Star, RotateCcw, MapPin } from 'lucide-react';
-import { Card, StatusBadge, LoadingState, ErrorBanner, Button } from '../shared/components/UI';
+import { useEffect, useState, useCallback } from 'react';
+import { useParams } from 'react-router-dom';
+import { Send, Star, RotateCcw, MapPin, ShieldCheck } from 'lucide-react';
+import {
+  Card,
+  PageHeader,
+  StatusBadge,
+  LoadingState,
+  ErrorBanner,
+  Button,
+} from '../shared/components/UI';
 import LocationPickerMap from '../shared/components/LocationPickerMap';
 import api, { resolveMediaUrl } from '../api/client';
 import { useAuth } from '../context/AuthContext';
@@ -90,63 +97,87 @@ export default function ReportDetailPage() {
     report.resolvedAt &&
     (loadedAt - new Date(report.resolvedAt).getTime()) / (1000 * 60 * 60 * 24) <= 7;
 
-  const [lng, lat] = report.location?.coordinates || [77.209, 28.6139];
+  const [lng, lat] = report.location?.coordinates || [74.857, 32.7266];
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-2">
-        <Link to="/reports" aria-label="Back to My Reports" className="w-10 h-10 rounded-lg hover:bg-[#EBF2F6] inline-flex items-center justify-center text-[#0B3D5C]">
-          <ArrowLeft className="w-5 h-5" />
-        </Link>
-        <div className="min-w-0">
-          <div className="text-xs font-mono font-semibold text-[#0F9D8A]">{report.trackingId}</div>
-          <h1 className="text-lg font-bold text-[#0B3D5C] truncate">{report.title}</h1>
-        </div>
-      </div>
+      <PageHeader
+        eyebrow={`#${report.trackingId}`}
+        title={report.title}
+        backTo="/reports"
+        backLabel="Back to My Reports"
+      />
 
       <ErrorBanner message={error} />
 
-      <Card className="p-4 space-y-3">
+      <Card className="p-5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <StatusBadge status={report.status} />
-          <span className="text-xs text-[#52606D]">{new Date(report.createdAt).toLocaleString()}</span>
+          <span className="text-xs font-mono tabular-nums text-muted">
+            {new Date(report.createdAt).toLocaleString()}
+          </span>
         </div>
-        {report.description && <p className="text-sm text-[#17202A]">{report.description}</p>}
-        <div className="text-xs text-[#52606D] space-y-1 pt-1 border-t border-[#E2E8F0]">
-          <div><strong>Category:</strong> {report.category} ({report.type})</div>
-          <div><strong>Assigned Office:</strong> {report.departmentId?.name || 'Pending'}</div>
+        {report.description && (
+          <p className="text-sm text-text leading-relaxed m-0">{report.description}</p>
+        )}
+        <div className="text-xs text-muted grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-3 border-t border-border">
+          <div>
+            <strong className="text-text">Category:</strong> {report.category} ({report.type})
+          </div>
+          <div>
+            <strong className="text-text">Assigned Office:</strong>{' '}
+            {report.departmentId?.name || 'Pending'}
+          </div>
           {report.rejectionReason && (
-            <div className="text-[#8E2226]"><strong>Rejection Reason:</strong> {report.rejectionReason}</div>
+            <div className="sm:col-span-2 text-emergency-text">
+              <strong>Rejection Reason:</strong> {report.rejectionReason}
+            </div>
           )}
           {report.anonymous && (
-            <div className="text-[#0B6E5F] font-medium">Your identity is hidden from officers on this bribery report.</div>
+            <div className="sm:col-span-2 inline-flex items-center gap-1.5 text-accent-text font-semibold">
+              <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
+              Your identity is hidden from officers on this bribery report.
+            </div>
           )}
         </div>
       </Card>
 
-      {/* Media Gallery */}
       {(report.media?.length > 0 || report.afterMedia?.length > 0) && (
-        <Card className="p-4 space-y-3">
-          <h2 className="text-sm font-semibold text-[#17202A]">Evidence & Resolution Photos</h2>
+        <Card className="p-5 space-y-3">
+          <h2 className="text-sm font-bold text-text m-0">Evidence &amp; Resolution Photos</h2>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
             {report.media?.map((m) => (
-              <div key={m.filename} className="rounded-lg overflow-hidden border border-[#E2E8F0] bg-[#F1F5F9]">
+              <div
+                key={m.filename}
+                className="aspect-video sm:aspect-square rounded-xl overflow-hidden border border-border bg-surface-muted"
+              >
                 {m.mimeType?.startsWith('video/') ? (
-                  <video src={resolveMediaUrl(m.url)} controls className="w-full h-32 object-cover" />
+                  <video src={resolveMediaUrl(m.url)} controls className="w-full h-full object-cover" />
                 ) : (
                   <a href={resolveMediaUrl(m.url)} target="_blank" rel="noreferrer">
-                    <img src={resolveMediaUrl(m.url)} alt="Evidence" className="w-full h-32 object-cover" />
+                    <img
+                      src={resolveMediaUrl(m.url)}
+                      alt="Submitted evidence"
+                      className="w-full h-full object-cover"
+                    />
                   </a>
                 )}
               </div>
             ))}
             {report.afterMedia?.map((m) => (
-              <div key={m.filename} className="relative rounded-lg overflow-hidden border-2 border-[#0F9D8A]">
-                <span className="absolute top-1 left-1 px-1.5 py-0.5 text-[10px] font-bold bg-[#0F9D8A] text-white rounded">
+              <div
+                key={m.filename}
+                className="relative aspect-video sm:aspect-square rounded-xl overflow-hidden border-2 border-accent"
+              >
+                <span className="absolute top-1.5 left-1.5 px-2 py-0.5 text-[10px] font-mono font-bold bg-accent text-white rounded-md">
                   AFTER
                 </span>
                 <a href={resolveMediaUrl(m.url)} target="_blank" rel="noreferrer">
-                  <img src={resolveMediaUrl(m.url)} alt="After resolution" className="w-full h-32 object-cover" />
+                  <img
+                    src={resolveMediaUrl(m.url)}
+                    alt="After resolution"
+                    className="w-full h-full object-cover"
+                  />
                 </a>
               </div>
             ))}
@@ -154,28 +185,31 @@ export default function ReportDetailPage() {
         </Card>
       )}
 
-      {/* Rating & Reopen after Resolution */}
       {report.status === 'resolved' && (
-        <Card className="p-4 space-y-3 border-[#9ADACD] bg-[#F4FBF9]">
-          <h2 className="text-sm font-semibold text-[#0B6E5F]">Resolution Feedback</h2>
+        <Card className="p-5 space-y-3 border-accent-soft-border bg-accent-soft/60">
+          <h2 className="text-sm font-bold text-accent-text m-0">Resolution Feedback</h2>
           {report.rating ? (
-            <div className="text-sm text-[#17202A]">
-              You rated this resolution <strong>{report.rating}/5</strong>
+            <div className="text-sm text-text">
+              You rated this resolution <strong className="tabular-nums">{report.rating}/5</strong>
               {report.ratingFeedback ? ` — "${report.ratingFeedback}"` : ''}.
             </div>
           ) : (
-            <div className="space-y-2.5">
-              <div className="flex items-center gap-1" role="radiogroup" aria-label="Rate resolution from 1 to 5">
+            <div className="space-y-3">
+              <div className="flex items-center gap-1" role="group" aria-label="Rate resolution from 1 to 5">
                 {[1, 2, 3, 4, 5].map((n) => (
                   <button
                     key={n}
                     type="button"
+                    aria-pressed={n <= ratingVal}
                     onClick={() => setRatingVal(n)}
-                    aria-label={`${n} stars`}
-                    className="w-10 h-10 rounded-lg flex items-center justify-center cursor-pointer hover:bg-[#E6F6F3]"
+                    aria-label={`${n} ${n === 1 ? 'star' : 'stars'}`}
+                    className="w-11 h-11 rounded-xl flex items-center justify-center cursor-pointer hover:bg-white/70 transition-colors"
                   >
                     <Star
-                      className={`w-6 h-6 ${n <= ratingVal ? 'fill-[#E8A317] text-[#E8A317]' : 'text-[#CBD5E1]'}`}
+                      className={`w-6 h-6 ${
+                        n <= ratingVal ? 'fill-[#D68F0B] text-[#D68F0B]' : 'text-[#8A877E]'
+                      }`}
+                      aria-hidden="true"
                     />
                   </button>
                 ))}
@@ -185,7 +219,7 @@ export default function ReportDetailPage() {
                 value={feedback}
                 onChange={(e) => setFeedback(e.target.value)}
                 placeholder="Optional feedback..."
-                className="w-full px-3 py-2 min-h-[44px] rounded-lg border border-[#CBD5E1] text-sm bg-white"
+                className="control-input"
               />
               <Button size="sm" variant="accent" loading={ratingSaving} onClick={handleRate}>
                 Submit Rating
@@ -194,7 +228,7 @@ export default function ReportDetailPage() {
           )}
 
           {canReopen && (
-            <div className="pt-2 border-t border-[#CBEBE3]">
+            <div className="pt-3 border-t border-accent-soft-border">
               <Button size="sm" variant="secondary" loading={reopening} onClick={handleReopen}>
                 <RotateCcw className="w-4 h-4" aria-hidden="true" />
                 Issue not fixed? Reopen (within 7 days)
@@ -204,70 +238,82 @@ export default function ReportDetailPage() {
         </Card>
       )}
 
-      {/* Location Map */}
-      <Card className="p-4 space-y-2">
-        <div className="flex items-center gap-1.5 text-sm font-semibold text-[#17202A]">
-          <MapPin className="w-4 h-4 text-[#0B3D5C]" aria-hidden="true" /> Location
+      <Card className="p-5 space-y-2.5">
+        <div className="flex items-center gap-1.5 text-sm font-bold text-text">
+          <MapPin className="w-4 h-4 text-accent-text" aria-hidden="true" /> Location
         </div>
-        {report.address && <p className="text-xs text-[#52606D]">{report.address}</p>}
-        <LocationPickerMap lat={lat} lng={lng} draggable={false} height="180px" />
+        {report.address && <p className="text-xs text-muted m-0">{report.address}</p>}
+        <LocationPickerMap lat={lat} lng={lng} draggable={false} height="190px" />
       </Card>
 
-      {/* Status Timeline */}
-      <Card className="p-4 space-y-3">
-        <h2 className="text-sm font-semibold text-[#17202A]">Status Timeline</h2>
-        <ol className="space-y-3 m-0 p-0 list-none border-l-2 border-[#E2E8F0] pl-4">
+      <Card className="p-5 space-y-3">
+        <h2 className="text-sm font-bold text-text m-0">Status Timeline</h2>
+        <ol className="space-y-4 m-0 p-0 list-none border-l-2 border-border pl-4 ml-1">
           {(report.history || []).map((h, i) => (
             <li key={i} className="relative">
-              <span className="absolute -left-[21px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#0B3D5C]" />
-              <div className="text-xs font-semibold text-[#0B3D5C] capitalize">
+              <span
+                aria-hidden="true"
+                className={`absolute -left-[22px] top-1 w-3 h-3 rounded-full ring-4 ring-white ${
+                  i === report.history.length - 1 ? 'bg-accent' : 'bg-primary'
+                }`}
+              />
+              <div className="text-xs font-bold text-primary capitalize">
                 {h.status.replace('_', ' ')}
               </div>
-              {h.note && <div className="text-xs text-[#17202A]">{h.note}</div>}
-              <div className="text-[11px] text-[#52606D]">{new Date(h.changedAt).toLocaleString()}</div>
+              {h.note && <div className="text-xs text-text mt-0.5">{h.note}</div>}
+              <div className="text-[11px] font-mono tabular-nums text-muted mt-0.5">
+                {new Date(h.changedAt).toLocaleString()}
+              </div>
             </li>
           ))}
         </ol>
       </Card>
 
-      {/* Two-way Message Thread */}
-      <Card className="p-4 space-y-3">
-        <h2 className="text-sm font-semibold text-[#17202A]">Messages</h2>
-        <div className="space-y-2 max-h-72 overflow-y-auto thin-scroll">
+      <Card className="p-5 space-y-3">
+        <h2 className="text-sm font-bold text-text m-0">Messages</h2>
+        <div className="space-y-2.5 max-h-72 overflow-y-auto thin-scroll">
           {messages.length === 0 ? (
-            <p className="text-xs text-[#52606D]">No messages yet. Ask a question or share an update below.</p>
+            <p className="text-xs text-muted m-0">
+              No messages yet. Ask a question or share an update below.
+            </p>
           ) : (
             messages.map((m) => {
               const mine = String(m.senderId) === String(user?._id);
               return (
                 <div
                   key={m._id}
-                  className={`p-3 rounded-lg text-sm ${
-                    mine ? 'bg-[#EBF2F6] ml-6' : 'bg-[#F8FAFC] border border-[#E2E8F0] mr-6'
+                  className={`p-3.5 rounded-2xl text-sm ${
+                    mine
+                      ? 'bg-primary-soft border border-primary-soft-border ml-6'
+                      : 'bg-surface-subtle border border-border mr-6'
                   }`}
                 >
-                  <div className="flex items-center justify-between text-[11px] text-[#52606D] mb-1">
-                    <span className="font-semibold text-[#17202A]">{m.senderName}</span>
-                    <span>{new Date(m.createdAt).toLocaleString()}</span>
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted mb-1">
+                    <span className="font-bold text-text">{m.senderName}</span>
+                    <span className="font-mono tabular-nums">
+                      {new Date(m.createdAt).toLocaleString()}
+                    </span>
                   </div>
-                  <p className="text-[#17202A] m-0">{m.body}</p>
+                  <p className="text-text m-0 leading-relaxed">{m.body}</p>
                 </div>
               );
             })
           )}
         </div>
         <form onSubmit={handleSendMessage} className="flex gap-2">
-          <label htmlFor="reply-input" className="visually-hidden">Write a message</label>
+          <label htmlFor="reply-input" className="visually-hidden">
+            Write a message
+          </label>
           <input
             id="reply-input"
             type="text"
             value={replyBody}
             onChange={(e) => setReplyBody(e.target.value)}
             placeholder="Write a message to the assigned office..."
-            className="flex-1 px-3 py-2.5 min-h-[44px] rounded-lg border border-[#CBD5E1] text-sm"
+            className="control-input flex-1"
           />
-          <Button type="submit" loading={sending} aria-label="Send message">
-            <Send className="w-4 h-4" />
+          <Button type="submit" loading={sending} aria-label="Send message" className="shrink-0">
+            <Send className="w-4 h-4" aria-hidden="true" />
           </Button>
         </form>
       </Card>

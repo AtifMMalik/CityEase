@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Ambulance, Info, Navigation, BellRing } from 'lucide-react';
-import { Card, Button, Call112Button } from '../shared/components/UI';
+import { Ambulance, Info, Navigation, BellRing } from 'lucide-react';
+import { Card, PageHeader, Button, Call112Button } from '../shared/components/UI';
 import { useAuth } from '../context/AuthContext';
 import { useSocket } from '../context/SocketContext';
 import { STRINGS } from '../shared/strings';
@@ -15,48 +15,53 @@ export default function CorridorPage() {
   useEffect(() => {
     document.title = 'Green Corridor | CityEase';
     if (user) {
-      api.get('/api/corridors').then(({ data }) => {
-        setActiveCorridors((data.corridors || []).filter((c) => c.status === 'active' || c.status === 'signal_lost'));
-      }).catch(() => {});
+      api
+        .get('/api/corridors')
+        .then(({ data }) => {
+          setActiveCorridors(
+            (data.corridors || []).filter((c) => c.status === 'active' || c.status === 'signal_lost')
+          );
+        })
+        .catch(() => {});
     }
   }, [user]);
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-2">
-        <Link to="/" aria-label="Back to Home" className="w-10 h-10 rounded-lg hover:bg-[#EBF2F6] inline-flex items-center justify-center text-[#0B3D5C]">
-          <ArrowLeft className="w-5 h-5" />
-        </Link>
-        <div>
-          <h1 className="text-xl font-bold text-[#0B3D5C]">Green Corridor</h1>
-          <p className="text-xs text-[#52606D]">2-minute advance ambulance give-way alerts.</p>
-        </div>
-      </div>
+      <PageHeader
+        eyebrow="05 / Emergency Transit"
+        title="Green Corridor"
+        description="2-minute advance ambulance give-way alerts."
+        backTo="/"
+        backLabel="Back to Home"
+      />
 
-      <Card className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#FCEBEC] border-[#F2B8BA]">
-        <div className="text-xs text-[#8E2226]">
-          <strong className="text-sm block">Need an ambulance right now?</strong>
+      <Card className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-emergency-soft border-emergency-border">
+        <div className="text-xs text-emergency-text leading-relaxed">
+          <strong className="text-sm font-bold block">Need an ambulance right now?</strong>
           Green Corridor is a traffic clearance alert system — call 112 for dispatch.
         </div>
-        <Call112Button compact />
+        <Call112Button compact className="self-start sm:self-center shrink-0" />
       </Card>
 
-      <Card className="p-4 space-y-3">
-        <div className="flex items-start gap-3">
-          <div className="w-10 h-10 rounded-lg bg-[#FDF5E3] text-[#8C5E04] flex items-center justify-center shrink-0">
+      <Card className="p-5 space-y-4">
+        <div className="flex items-start gap-3.5">
+          <div className="w-11 h-11 rounded-2xl bg-warning-soft border border-warning-border text-warning-text flex items-center justify-center shrink-0">
             <Ambulance className="w-5 h-5" aria-hidden="true" />
           </div>
           <div>
-            <h2 className="text-sm font-semibold text-[#17202A]">How it works</h2>
-            <p className="text-xs text-[#52606D] mt-1 leading-relaxed">
+            <h2 className="text-sm font-bold text-text m-0">How it works</h2>
+            <p className="text-[13px] text-muted mt-1 leading-relaxed m-0">
               When an ambulance starts an active corridor, CityEase computes a forward alert zone using{' '}
-              <code className="text-[#0B3D5C] font-mono">max(500 m, speed × 120 s)</code> buffered by 100 m
-              on each side. Only citizens ahead on the route receive a full-screen give-way alert — once per corridor.
+              <code className="text-primary font-mono text-xs bg-surface-muted px-1.5 py-0.5 rounded">
+                max(500 m, speed × 120 s)
+              </code>{' '}
+              buffered by 100 m on each side. Only citizens ahead on the route receive a full-screen give-way alert — once per corridor.
             </p>
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-2 pt-2">
+        <div className="flex flex-wrap gap-2.5 pt-1">
           <Button
             variant="secondary"
             size="sm"
@@ -68,13 +73,15 @@ export default function CorridorPage() {
               })
             }
           >
-            <BellRing className="w-4 h-4" aria-hidden="true" />
+            <BellRing className="w-4 h-4 text-emergency" aria-hidden="true" />
             Preview Full-Screen Alert
           </Button>
-          {(user?.role === 'ambulance_driver' || user?.role === 'super_admin' || user?.role === 'dispatcher') && (
+          {(user?.role === 'ambulance_driver' ||
+            user?.role === 'super_admin' ||
+            user?.role === 'dispatcher') && (
             <Link
               to="/driver"
-              className="inline-flex items-center gap-2 px-3 py-2 min-h-[38px] rounded-lg bg-[#0B3D5C] text-white text-sm font-medium hover:bg-[#082F47]"
+              className="inline-flex items-center gap-2 px-3.5 py-2 min-h-[38px] rounded-[10px] bg-primary text-white text-xs sm:text-[13px] font-semibold hover:bg-primary-hover no-underline transition-colors"
             >
               <Navigation className="w-4 h-4" aria-hidden="true" />
               Open Driver Mode
@@ -84,12 +91,18 @@ export default function CorridorPage() {
       </Card>
 
       {activeCorridors.length > 0 && (
-        <Card className="p-4 space-y-2">
-          <h2 className="text-sm font-semibold text-[#17202A]">Active Corridors Now</h2>
+        <Card className="p-5 space-y-2.5">
+          <h2 className="text-sm font-bold text-text m-0 flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-emergency live-dot" aria-hidden="true" />
+            Active Corridors Now
+          </h2>
           {activeCorridors.map((c) => (
-            <div key={c._id} className="p-3 rounded-lg bg-[#FDF5E3] border border-[#F2D99C] text-xs">
-              <div className="font-semibold text-[#17202A]">{c.name}</div>
-              <div className="text-[#8C5E04] mt-0.5 capitalize">
+            <div
+              key={c._id}
+              className="p-3.5 rounded-xl bg-warning-soft border border-warning-border text-xs"
+            >
+              <div className="font-bold text-text">{c.name}</div>
+              <div className="text-warning-text mt-0.5 capitalize font-mono tabular-nums">
                 Status: {c.status.replace('_', ' ')} · Alerted citizens: {c.alertedCount}
               </div>
             </div>
@@ -97,15 +110,14 @@ export default function CorridorPage() {
         </Card>
       )}
 
-      {/* Mandatory PWA limits notice */}
-      <Card className="p-4 bg-[#EBF2F6] border-[#C8DCE8]">
+      <Card className="p-4 bg-primary-soft border-primary-soft-border">
         <div className="flex items-start gap-2.5">
-          <Info className="w-4 h-4 text-[#0B3D5C] shrink-0 mt-0.5" aria-hidden="true" />
+          <Info className="w-4 h-4 text-primary shrink-0 mt-0.5" aria-hidden="true" />
           <div>
-            <h2 className="text-xs font-semibold text-[#0B3D5C] uppercase tracking-wider">
+            <h2 className="text-[11px] font-mono font-bold text-primary uppercase tracking-wider m-0">
               {STRINGS.pwaLimits.title}
             </h2>
-            <p className="text-xs text-[#17202A] mt-1 leading-relaxed">
+            <p className="text-xs text-text mt-1 leading-relaxed m-0">
               {STRINGS.pwaLimits.body}
             </p>
           </div>

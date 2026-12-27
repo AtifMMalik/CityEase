@@ -2,6 +2,7 @@ import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { SocketProvider } from './context/SocketContext';
+import { ThemeProvider } from './context/ThemeContext';
 import AuthModal from './shared/components/AuthModal';
 import GreenCorridorOverlay from './shared/components/GreenCorridorOverlay';
 import { LoadingState } from './shared/components/UI';
@@ -33,45 +34,47 @@ const AuditLogAdminPage = lazy(() => import('./admin/AuditLogAdminPage'));
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <AuthProvider>
-        <SocketProvider>
-          <GreenCorridorOverlay />
-          <AuthModal />
-          <Suspense fallback={<div className="min-h-[100svh] flex items-center justify-center"><LoadingState label="Loading CityEase..." /></div>}>
-            <Routes>
-              {/* Citizen App */}
-              <Route path="/" element={<CitizenLayout />}>
-                <Route index element={<HomePage />} />
-                <Route path="report/grievance" element={<GrievancePage />} />
-                <Route path="report/safereport" element={<SafeReportPage />} />
-                <Route path="report/cleanspot" element={<CleanSpotPage />} />
-                <Route path="reports" element={<ReportsPage />} />
-                <Route path="reports/:id" element={<ReportDetailPage />} />
-                <Route path="alerts" element={<AlertsPage />} />
-                <Route path="corridor" element={<CorridorPage />} />
-                <Route path="driver" element={<DriverModePage />} />
-                <Route path="profile" element={<ProfilePage />} />
-              </Route>
+    <ThemeProvider>
+      <BrowserRouter>
+        <AuthProvider>
+          <SocketProvider>
+            <GreenCorridorOverlay />
+            <AuthModal />
+            <Suspense fallback={<div className="min-h-[100svh] flex items-center justify-center bg-bg"><LoadingState label="Loading CityEase..." /></div>}>
+              <Routes>
+                {/* Citizen App */}
+                <Route path="/" element={<CitizenLayout />}>
+                  <Route index element={<HomePage />} />
+                  <Route path="report/grievance" element={<GrievancePage />} />
+                  <Route path="report/safereport" element={<SafeReportPage />} />
+                  <Route path="report/cleanspot" element={<CleanSpotPage />} />
+                  <Route path="reports" element={<ReportsPage />} />
+                  <Route path="reports/:id" element={<ReportDetailPage />} />
+                  <Route path="alerts" element={<AlertsPage />} />
+                  <Route path="corridor" element={<CorridorPage />} />
+                  <Route path="driver" element={<DriverModePage />} />
+                  <Route path="profile" element={<ProfilePage />} />
+                </Route>
 
-              {/* Government Dashboard (lazy loaded) */}
-              <Route path="/admin" element={<AdminLayout />}>
-                <Route index element={<OverviewPage />} />
-                <Route path="reports" element={<ReportsAdminPage />} />
-                <Route path="corridors" element={<CorridorsAdminPage />} />
-                <Route path="heatmaps" element={<HeatmapsAdminPage />} />
-                <Route path="alerts" element={<AlertsAdminPage />} />
-                <Route path="departments" element={<DepartmentsAdminPage />} />
-                <Route path="users" element={<UsersAdminPage />} />
-                <Route path="api-access" element={<ApiAccessAdminPage />} />
-                <Route path="audit-log" element={<AuditLogAdminPage />} />
-              </Route>
+                {/* Government Dashboard (lazy loaded) */}
+                <Route path="/admin" element={<AdminLayout />}>
+                  <Route index element={<OverviewPage />} />
+                  <Route path="reports" element={<ReportsAdminPage />} />
+                  <Route path="corridors" element={<CorridorsAdminPage />} />
+                  <Route path="heatmaps" element={<HeatmapsAdminPage />} />
+                  <Route path="alerts" element={<AlertsAdminPage />} />
+                  <Route path="departments" element={<DepartmentsAdminPage />} />
+                  <Route path="users" element={<UsersAdminPage />} />
+                  <Route path="api-access" element={<ApiAccessAdminPage />} />
+                  <Route path="audit-log" element={<AuditLogAdminPage />} />
+                </Route>
 
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
-          </Suspense>
-        </SocketProvider>
-      </AuthProvider>
-    </BrowserRouter>
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+            </Suspense>
+          </SocketProvider>
+        </AuthProvider>
+      </BrowserRouter>
+    </ThemeProvider>
   );
 }

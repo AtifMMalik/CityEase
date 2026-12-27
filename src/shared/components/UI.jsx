@@ -1,5 +1,6 @@
-import React, { useEffect, useRef } from 'react';
-import { Phone, Loader2, AlertCircle, X } from 'lucide-react';
+import { useEffect, useRef } from 'react';
+import { Link } from 'react-router-dom';
+import { Phone, Loader2, AlertCircle, X, ArrowLeft } from 'lucide-react';
 import { STATUS_META, SEVERITY_META } from '../constants';
 
 export function BrandMark({ size = 32, showText = true, subtitle = '' }) {
@@ -11,31 +12,35 @@ export function BrandMark({ size = 32, showText = true, subtitle = '' }) {
         viewBox="0 0 64 64"
         fill="none"
         aria-hidden="true"
-        className="shrink-0"
+        className="shrink-0 rounded-[9px] shadow-[0_1px_2px_rgba(0,0,0,0.14)]"
       >
-        <rect width="64" height="64" rx="14" fill="#0B3D5C" />
+        <rect width="64" height="64" rx="14" fill="var(--primary)" />
         <path
           d="M10 38h7l4-10 5 18 5-14 3 6h5V22l5-5 5 5v16h5"
-          stroke="#ffffff"
-          strokeWidth="3.4"
+          stroke="#FFFFFF"
+          strokeWidth="3.2"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
         <path
           d="M21 28l5 18 5-14"
-          stroke="#0F9D8A"
-          strokeWidth="3.4"
+          stroke="var(--live-dot)"
+          strokeWidth="3.2"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
-        <circle cx="49" cy="15" r="4" fill="#0F9D8A" />
+        <circle cx="49" cy="15" r="4" fill="var(--live-dot)" />
       </svg>
       {showText && (
         <div className="leading-tight">
-          <div className="font-semibold tracking-tight text-[#0B3D5C] text-base">
-            City<span className="text-[#0F9D8A]">Ease</span>
+          <div className="font-display font-bold tracking-tight text-text text-[15.5px]">
+            City<span className="text-accent-text">Ease</span>
           </div>
-          {subtitle && <div className="text-[11px] font-medium text-[#52606D]">{subtitle}</div>}
+          {subtitle && (
+            <div className="text-[11px] font-medium text-muted tracking-[0.01em]">
+              {subtitle}
+            </div>
+          )}
         </div>
       )}
     </div>
@@ -46,8 +51,9 @@ export function StatusBadge({ status }) {
   const meta = STATUS_META[status] || STATUS_META.submitted;
   return (
     <span
-      className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium border whitespace-nowrap ${meta.bg} ${meta.text} ${meta.border}`}
+      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11.5px] font-semibold border whitespace-nowrap shrink-0 ${meta.bg} ${meta.text} ${meta.border}`}
     >
+      <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${meta.dot}`} aria-hidden="true" />
       {meta.label}
     </span>
   );
@@ -57,8 +63,9 @@ export function SeverityBadge({ severity }) {
   const meta = SEVERITY_META[severity] || SEVERITY_META.info;
   return (
     <span
-      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border uppercase tracking-wide whitespace-nowrap ${meta.bg} ${meta.text} ${meta.border}`}
+      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10.5px] font-bold border uppercase tracking-wider whitespace-nowrap shrink-0 ${meta.bg} ${meta.text} ${meta.border}`}
     >
+      <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${meta.dot}`} aria-hidden="true" />
       {meta.label}
     </span>
   );
@@ -74,39 +81,74 @@ export function Button({
   ...props
 }) {
   const base =
-    'inline-flex items-center justify-center gap-2 font-medium rounded-lg transition-colors cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed min-h-[44px]';
+    'inline-flex items-center justify-center gap-2 font-semibold rounded-xl transition-all duration-150 cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed min-h-[44px] active:scale-[0.985]';
   const sizes = {
-    sm: 'px-3 py-1.5 text-sm min-h-[38px]',
+    sm: 'px-3 py-1.5 text-xs sm:text-[13px] min-h-[36px] rounded-[10px]',
     md: 'px-4 py-2.5 text-sm',
-    lg: 'px-5 py-3 text-base',
+    lg: 'px-5 py-3 text-[15px]',
   };
   const variants = {
-    primary: 'bg-[#0B3D5C] text-white hover:bg-[#082F47]',
-    accent: 'bg-[#0F9D8A] text-white hover:bg-[#0B8071]',
-    secondary: 'bg-white text-[#17202A] border border-[#CBD5E1] hover:bg-[#F1F5F9]',
-    ghost: 'bg-transparent text-[#0B3D5C] hover:bg-[#EBF2F6]',
-    emergency: 'bg-[#D64045] text-white hover:bg-[#B83236]',
+    primary: 'bg-primary text-white hover:bg-primary-hover shadow-[0_1px_2px_rgba(0,0,0,0.2)]',
+    accent: 'bg-accent text-white hover:bg-accent-hover shadow-[0_1px_2px_rgba(0,0,0,0.18)]',
+    terracotta: 'bg-tile-1 text-white hover:bg-tile-1-hover shadow-[0_1px_2px_rgba(0,0,0,0.2)]',
+    secondary: 'bg-surface text-text border border-border-strong/70 hover:bg-surface-subtle hover:border-border-strong shadow-[0_1px_2px_rgba(0,0,0,0.03)]',
+    ghost: 'bg-transparent text-primary hover:bg-surface-muted',
+    emergency: 'bg-emergency text-white hover:bg-emergency-hover shadow-[0_1px_2px_rgba(192,46,52,0.26)]',
   };
   return (
     <button
       type={type}
-      className={`${base} ${sizes[size]} ${variants[variant]} ${className}`}
+      className={`${base} ${sizes[size]} ${variants[variant] || variants.primary} ${className}`}
       disabled={loading || props.disabled}
       {...props}
     >
-      {loading && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
+      {loading && <Loader2 className="w-4 h-4 animate-spin shrink-0" aria-hidden="true" />}
       {children}
     </button>
   );
 }
 
-export function Card({ children, className = '', ...props }) {
+export function Card({ children, className = '', interactive = false, ...props }) {
   return (
     <div
-      className={`bg-white border border-[#E2E8F0] rounded-lg ${className}`}
+      className={`${interactive ? 'surface-card-interactive' : 'surface-card'} rounded-2xl ${className}`}
       {...props}
     >
       {children}
+    </div>
+  );
+}
+
+export function PageHeader({ eyebrow, title, description, backTo, backLabel = 'Back', action }) {
+  return (
+    <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex items-start gap-2.5 min-w-0">
+        {backTo && (
+          <Link
+            to={backTo}
+            aria-label={backLabel}
+            className="mt-0.5 w-10 h-10 rounded-xl border border-border bg-surface hover:bg-surface-muted hover:border-border-strong inline-flex items-center justify-center text-primary shrink-0 transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+          </Link>
+        )}
+        <div className="min-w-0">
+          {eyebrow && (
+            <div className="text-[11px] font-mono font-semibold text-muted tracking-wider uppercase mb-0.5">
+              {eyebrow}
+            </div>
+          )}
+          <h1 className="text-xl sm:text-2xl font-bold tracking-[-0.025em] text-text m-0 leading-tight">
+            {title}
+          </h1>
+          {description && (
+            <p className="text-xs sm:text-[13.5px] text-muted mt-0.5 m-0 leading-relaxed max-w-2xl">
+              {description}
+            </p>
+          )}
+        </div>
+      </div>
+      {action && <div className="shrink-0">{action}</div>}
     </div>
   );
 }
@@ -115,37 +157,45 @@ export function Call112Button({ compact = false, className = '' }) {
   return (
     <a
       href="tel:112"
-      className={`inline-flex items-center justify-center gap-2 rounded-lg bg-[#D64045] hover:bg-[#B83236] text-white font-semibold transition-colors min-h-[44px] ${
-        compact ? 'px-3 text-sm' : 'px-4 py-2.5 text-sm w-full sm:w-auto'
+      className={`inline-flex items-center justify-center gap-2 rounded-full bg-emergency hover:bg-emergency-hover text-white font-semibold transition-all duration-150 shadow-[0_1px_3px_rgba(192,46,52,0.28)] min-h-[40px] no-underline active:scale-[0.98] ${
+        compact ? 'px-3.5 text-xs sm:text-[13px] min-h-[38px]' : 'px-4 py-2.5 text-sm w-full sm:w-auto min-h-[44px]'
       } ${className}`}
       aria-label="Call emergency services 112"
     >
-      <Phone className="w-4 h-4" aria-hidden="true" />
-      Call 112
+      <Phone className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+      <span className="whitespace-nowrap">Call 112</span>
     </a>
   );
 }
 
 export function LoadingState({ label = 'Loading...' }) {
   return (
-    <div className="flex flex-col items-center justify-center py-12 text-[#52606D]" role="status" aria-live="polite">
-      <Loader2 className="w-6 h-6 animate-spin text-[#0B3D5C] mb-2" aria-hidden="true" />
-      <p className="text-sm">{label}</p>
+    <div
+      className="flex flex-col items-center justify-center py-14 text-muted"
+      role="status"
+      aria-live="polite"
+    >
+      <Loader2 className="w-6 h-6 animate-spin text-primary mb-2.5" aria-hidden="true" />
+      <p className="text-sm font-medium m-0">{label}</p>
     </div>
   );
 }
 
 export function EmptyState({ icon: Icon, title, description, action }) {
   return (
-    <div className="flex flex-col items-center justify-center text-center py-12 px-4 bg-white border border-dashed border-[#CBD5E1] rounded-lg">
+    <div className="flex flex-col items-center justify-center text-center py-12 px-5 bg-surface border border-dashed border-border-strong/60 rounded-2xl">
       {Icon && (
-        <div className="w-11 h-11 rounded-lg bg-[#EBF2F6] text-[#0B3D5C] flex items-center justify-center mb-3">
+        <div className="w-12 h-12 rounded-2xl bg-surface-muted text-primary flex items-center justify-center mb-3.5 border border-border">
           <Icon className="w-5 h-5" aria-hidden="true" />
         </div>
       )}
-      <h3 className="text-base font-semibold text-[#17202A]">{title}</h3>
-      {description && <p className="text-sm text-[#52606D] mt-1 max-w-sm">{description}</p>}
-      {action && <div className="mt-4">{action}</div>}
+      <h3 className="text-base font-bold text-text m-0">{title}</h3>
+      {description && (
+        <p className="text-sm text-muted mt-1.5 max-w-sm leading-relaxed m-0">
+          {description}
+        </p>
+      )}
+      {action && <div className="mt-5">{action}</div>}
     </div>
   );
 }
@@ -154,16 +204,16 @@ export function ErrorBanner({ message, onRetry }) {
   if (!message) return null;
   return (
     <div
-      className="flex items-start gap-2.5 p-3.5 rounded-lg bg-[#FCEBEC] border border-[#F2B8BA] text-[#8E2226] text-sm"
+      className="flex items-start gap-2.5 p-3.5 rounded-xl bg-emergency-soft border border-emergency-border text-emergency-text text-sm"
       role="alert"
     >
       <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
-      <div className="flex-1">{message}</div>
+      <div className="flex-1 leading-snug">{message}</div>
       {onRetry && (
         <button
           type="button"
           onClick={onRetry}
-          className="text-xs font-semibold underline cursor-pointer shrink-0"
+          className="text-xs font-semibold underline cursor-pointer shrink-0 hover:opacity-80"
         >
           Retry
         </button>
@@ -172,10 +222,6 @@ export function ErrorBanner({ message, onRetry }) {
   );
 }
 
-/**
- * Accessible native <dialog> modal following Modern Web Guidance.
- * Uses showModal() — no redundant role="dialog" or aria-modal needed.
- */
 export function NativeDialog({ open, onClose, title, titleId, maxWidth = 'max-w-lg', children }) {
   const ref = useRef(null);
 
@@ -213,19 +259,19 @@ export function NativeDialog({ open, onClose, title, titleId, maxWidth = 'max-w-
       ref={ref}
       aria-labelledby={titleId}
       onPointerDown={handlePointerDown}
-      className={`m-auto w-[calc(100%-24px)] ${maxWidth} p-0 rounded-lg border border-[#E2E8F0] bg-white text-[#17202A] shadow-xl`}
+      className={`cityease-dialog m-auto w-[calc(100%-24px)] ${maxWidth} p-0 rounded-2xl border border-border bg-surface text-text shadow-[0_24px_48px_-12px_rgba(0,0,0,0.2)]`}
     >
-      <div className="flex items-center justify-between px-5 py-4 border-b border-[#E2E8F0]">
-        <h1 id={titleId} className="text-lg font-semibold text-[#0B3D5C] m-0">
+      <div className="flex items-center justify-between px-5 py-4 border-b border-border bg-surface-subtle">
+        <h1 id={titleId} className="text-[16px] font-bold tracking-tight text-text m-0">
           {title}
         </h1>
         <button
           type="button"
           onClick={() => ref.current?.close()}
           aria-label="Close dialog"
-          className="inline-flex items-center justify-center w-9 h-9 rounded-lg text-[#52606D] hover:bg-[#F1F5F9] cursor-pointer"
+          className="inline-flex items-center justify-center w-9 h-9 rounded-xl text-muted hover:bg-surface-muted hover:text-text cursor-pointer transition-colors"
         >
-          <X className="w-5 h-5" aria-hidden="true" />
+          <X className="w-4 h-4" aria-hidden="true" />
         </button>
       </div>
       <div className="p-5 max-h-[82vh] overflow-y-auto thin-scroll">{children}</div>

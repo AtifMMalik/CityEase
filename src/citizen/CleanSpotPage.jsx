@@ -1,7 +1,7 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Camera, MapPin, ThumbsUp, CheckCircle2, X } from 'lucide-react';
-import { Button, Card, ErrorBanner, StatusBadge } from '../shared/components/UI';
+import { useState, useEffect, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Camera, MapPin, ThumbsUp, CheckCircle2, X } from 'lucide-react';
+import { Button, Card, PageHeader, ErrorBanner, StatusBadge } from '../shared/components/UI';
 import LocationPickerMap from '../shared/components/LocationPickerMap';
 import { CITY_CENTER, GARBAGE_CATEGORIES } from '../shared/constants';
 import { compressImageFile } from '../shared/imageCompress';
@@ -41,7 +41,6 @@ export default function CleanSpotPage() {
     }
   }, []);
 
-  // Check for existing open garbage report within 30 m
   const checkNearby = useCallback(async (checkLat, checkLng) => {
     if (!user || !isOnline) return;
     try {
@@ -131,22 +130,27 @@ export default function CleanSpotPage() {
 
   if (done || savedOffline) {
     return (
-      <Card className="p-6 text-center space-y-4">
-        <div className="w-12 h-12 rounded-full bg-[#E6F6F3] text-[#0F9D8A] flex items-center justify-center mx-auto">
-          <CheckCircle2 className="w-6 h-6" aria-hidden="true" />
+      <Card className="p-8 text-center space-y-4">
+        <div className="w-14 h-14 rounded-2xl bg-[#E5F3ED] border border-accent-soft-border text-accent-text flex items-center justify-center mx-auto">
+          <CheckCircle2 className="w-7 h-7" aria-hidden="true" />
         </div>
-        <h1 className="text-xl font-bold text-[#0B3D5C]">
+        <h1 className="text-xl font-bold text-text m-0">
           {savedOffline ? 'Saved Offline (Not sent yet)' : 'CleanSpot Reported'}
         </h1>
         {done ? (
           <>
-            <p className="text-sm text-[#52606D]">
-              Tracking ID: <strong className="font-mono text-[#0B3D5C]">{done.trackingId}</strong>
+            <p className="text-sm text-muted m-0">
+              Tracking ID:{' '}
+              <strong className="font-mono tabular-nums text-primary">#{done.trackingId}</strong>
             </p>
-            <p className="text-xs text-[#52606D]">
-              Routed to <strong>{done.departmentId?.name || 'municipal ward'}</strong>. Resolution requires an after photo.
+            <p className="text-xs text-muted m-0">
+              Routed to{' '}
+              <strong className="text-text">
+                {done.departmentId?.name || 'municipal ward'}
+              </strong>
+              . Resolution requires an after photo.
             </p>
-            <div className="flex gap-2 justify-center pt-2">
+            <div className="flex flex-col sm:flex-row gap-2.5 justify-center pt-2">
               <Button onClick={() => navigate(`/reports/${done._id}`)}>Track Report</Button>
               <Button variant="secondary" onClick={() => navigate('/')}>Home</Button>
             </div>
@@ -160,36 +164,42 @@ export default function CleanSpotPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-2">
-        <Link to="/" aria-label="Back to Home" className="w-10 h-10 rounded-lg hover:bg-[#EBF2F6] inline-flex items-center justify-center text-[#0B3D5C]">
-          <ArrowLeft className="w-5 h-5" />
-        </Link>
-        <div>
-          <h1 className="text-xl font-bold text-[#0B3D5C]">CleanSpot</h1>
-          <p className="text-xs text-[#52606D]">Snap a photo of garbage to alert the ward sanitation crew.</p>
-        </div>
-      </div>
+      <PageHeader
+        eyebrow="02 / CleanSpot"
+        title="Report Waste & Litter"
+        description="Snap a photo of garbage to alert the ward sanitation crew."
+        backTo="/"
+        backLabel="Back to Home"
+      />
 
       <ErrorBanner message={error} />
 
       {/* Duplicate Detection Card (within 30 m) */}
       {duplicate && !dismissedDup && (
-        <Card className="p-4 border-[#9ADACD] bg-[#E6F6F3] space-y-3">
+        <Card className="p-4 border-accent-soft-border bg-accent-soft space-y-3">
           <div className="flex items-start justify-between gap-2">
-            <div>
-              <div className="text-xs font-semibold text-[#0B6E5F] uppercase tracking-wider">
+            <div className="space-y-1">
+              <div className="text-[11px] font-mono font-bold text-accent-text uppercase tracking-wider">
                 Existing Report Within 30 m
               </div>
-              <div className="text-sm font-semibold text-[#17202A] mt-0.5">{duplicate.title}</div>
-              <div className="text-xs text-[#52606D] mt-0.5 flex items-center gap-2">
-                <span className="font-mono">{duplicate.trackingId}</span>
+              <div className="text-sm font-bold text-text">{duplicate.title}</div>
+              <div className="text-xs text-muted flex flex-wrap items-center gap-2 pt-0.5">
+                <span className="font-mono tabular-nums font-semibold">#{duplicate.trackingId}</span>
                 <StatusBadge status={duplicate.status} />
-                <span>{duplicate.supporterCount || 1} supporter(s)</span>
+                <span className="font-medium tabular-nums">
+                  {duplicate.supporterCount || 1} supporter(s)
+                </span>
               </div>
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button variant="accent" size="sm" loading={supporting} onClick={handleMeToo} disabled={duplicate.userSupported}>
+            <Button
+              variant="accent"
+              size="sm"
+              loading={supporting}
+              onClick={handleMeToo}
+              disabled={duplicate.userSupported}
+            >
               <ThumbsUp className="w-4 h-4" aria-hidden="true" />
               {duplicate.userSupported ? 'Supported (Me too!)' : 'Me too (Add support)'}
             </Button>
@@ -201,46 +211,61 @@ export default function CleanSpotPage() {
       )}
 
       <form onSubmit={handleSubmit} className="space-y-4">
-        <Card className="p-4 space-y-3">
-          <h2 className="text-sm font-semibold text-[#17202A]">Photo</h2>
+        <Card className="p-5 space-y-3">
+          <h2 className="text-sm font-bold text-text m-0">Photo</h2>
           {preview ? (
-            <div className="relative rounded-lg overflow-hidden border border-[#E2E8F0]">
+            <div className="relative rounded-xl overflow-hidden border border-border">
               <img src={preview} alt="Garbage spot" className="w-full max-h-64 object-cover" />
               <button
                 type="button"
-                onClick={() => { URL.revokeObjectURL(preview); setFile(null); setPreview(''); }}
+                onClick={() => {
+                  URL.revokeObjectURL(preview);
+                  setFile(null);
+                  setPreview('');
+                }}
                 aria-label="Remove photo"
-                className="absolute top-2 right-2 w-8 h-8 rounded-full bg-black/70 text-white flex items-center justify-center cursor-pointer"
+                className="absolute top-2 right-2 w-8 h-8 rounded-full bg-[#14171D]/80 text-white flex items-center justify-center cursor-pointer hover:bg-[#14171D]"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
           ) : (
-            <label className="w-full py-8 rounded-lg border-2 border-dashed border-[#CBD5E1] hover:border-[#0F9D8A] flex flex-col items-center gap-2 text-sm font-medium text-[#0F9D8A] cursor-pointer">
+            <label className="w-full py-9 rounded-xl border-2 border-dashed border-[#B9B4A6] bg-surface-subtle hover:border-[#3B6353] hover:bg-[#E7F0EC]/50 flex flex-col items-center gap-2 text-sm font-semibold text-[#3B6353] cursor-pointer transition-colors">
               <Camera className="w-7 h-7" aria-hidden="true" />
               <span>Take or upload photo</span>
-              <input type="file" accept="image/*" capture="environment" onChange={handlePhoto} className="sr-only" />
+              <span className="text-[11.5px] font-normal text-muted">
+                Automatically compressed on device
+              </span>
+              <input
+                type="file"
+                accept="image/*"
+                capture="environment"
+                onChange={handlePhoto}
+                className="sr-only"
+              />
             </label>
           )}
         </Card>
 
-        <Card className="p-4 space-y-3">
+        <Card className="p-5 space-y-3.5">
           <div>
-            <label htmlFor="clean-category" className="block text-sm font-medium text-[#17202A] mb-1">
+            <label htmlFor="clean-category" className="block text-[13px] font-semibold text-text mb-1.5">
               Waste type
             </label>
             <select
               id="clean-category"
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#CBD5E1] text-sm bg-white"
+              className="control-input"
             >
-              {GARBAGE_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+              {GARBAGE_CATEGORIES.map((c) => (
+                <option key={c} value={c}>{c}</option>
+              ))}
             </select>
           </div>
           <div>
-            <label htmlFor="clean-note" className="block text-sm font-medium text-[#17202A] mb-1">
-              Note (optional)
+            <label htmlFor="clean-note" className="block text-[13px] font-semibold text-text mb-1.5">
+              Note <span className="font-normal text-muted">(optional)</span>
             </label>
             <textarea
               id="clean-note"
@@ -248,16 +273,16 @@ export default function CleanSpotPage() {
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder="e.g., Beside main gate, blocking footpath"
-              className="w-full px-3 py-2 rounded-lg border border-[#CBD5E1] text-sm"
+              className="control-input"
             />
           </div>
         </Card>
 
-        <Card className="p-4 space-y-2.5">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-[#17202A]">Location (auto-routed by ward)</h2>
-            <span className="text-xs text-[#52606D] flex items-center gap-1">
-              <MapPin className="w-3.5 h-3.5" aria-hidden="true" />
+        <Card className="p-5 space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-sm font-bold text-text m-0">Location (auto-routed by ward)</h2>
+            <span className="text-xs font-mono tabular-nums text-muted flex items-center gap-1">
+              <MapPin className="w-3.5 h-3.5 text-accent-text" aria-hidden="true" />
               {lat.toFixed(4)}, {lng.toFixed(4)}
             </span>
           </div>
@@ -266,7 +291,10 @@ export default function CleanSpotPage() {
             lng={lng}
             searchable
             trackLive
-            onChange={(la, ln) => { setLat(la); setLng(ln); }}
+            onChange={(la, ln) => {
+              setLat(la);
+              setLng(ln);
+            }}
           />
         </Card>
 

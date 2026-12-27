@@ -1,6 +1,6 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { KeyRound, Plus, ExternalLink, Copy, Ban } from 'lucide-react';
-import { Card, Button, ErrorBanner } from '../shared/components/UI';
+import { Card, PageHeader, Button, ErrorBanner } from '../shared/components/UI';
 import { API_BASE } from '../shared/constants';
 import api from '../api/client';
 
@@ -68,33 +68,36 @@ export default function ApiAccessAdminPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h1 className="text-2xl font-bold text-[#0B3D5C]">Integration API & Webhooks</h1>
-          <p className="text-sm text-[#52606D]">
-            Scoped, hashed, revocable API keys for <code className="font-mono">/api/v1/gov</code>.
-          </p>
-        </div>
-        <a
-          href={`${API_BASE}/api/docs`}
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-lg border border-[#CBD5E1] bg-white text-sm font-medium text-[#0B3D5C] hover:bg-[#EBF2F6]"
-        >
-          <ExternalLink className="w-4 h-4" aria-hidden="true" />
-          OpenAPI Docs (/api/docs)
-        </a>
-      </div>
+      <PageHeader
+        eyebrow="Administration"
+        title="Integration API & Webhooks"
+        description={
+          <>
+            Scoped, hashed, revocable API keys for <code className="font-mono text-xs bg-surface-muted px-1.5 py-0.5 rounded">/api/v1/gov</code>.
+          </>
+        }
+        action={
+          <a
+            href={`${API_BASE}/api/docs`}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-xl border border-border-strong/60 bg-white text-xs sm:text-[13px] font-semibold text-primary hover:bg-surface-subtle hover:border-primary no-underline transition-colors"
+          >
+            <ExternalLink className="w-4 h-4" aria-hidden="true" />
+            OpenAPI Docs
+          </a>
+        }
+      />
 
       <ErrorBanner message={error} />
 
       {newSecret && (
-        <Card className="p-4 border-[#9ADACD] bg-[#E6F6F3] space-y-2">
-          <div className="text-xs font-semibold text-[#0B6E5F] uppercase">
+        <Card className="p-4 border-accent-soft-border bg-accent-soft space-y-2">
+          <div className="text-[11px] font-mono font-bold text-accent-text uppercase tracking-wider">
             New API Key Created — Copy Now (shown only once)
           </div>
           <div className="flex items-center gap-2">
-            <code className="flex-1 px-3 py-2 rounded bg-white border border-[#9ADACD] font-mono text-xs break-all">
+            <code className="flex-1 px-3 py-2 rounded-xl bg-white border border-accent-soft-border font-mono text-xs break-all text-text">
               {newSecret}
             </code>
             <Button
@@ -110,8 +113,8 @@ export default function ApiAccessAdminPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <Card className="p-5 space-y-4">
-          <h2 className="text-sm font-semibold text-[#17202A] flex items-center gap-1.5">
-            <KeyRound className="w-4 h-4 text-[#0B3D5C]" aria-hidden="true" /> Department API Keys
+          <h2 className="text-sm font-bold text-text flex items-center gap-2 m-0">
+            <KeyRound className="w-4 h-4 text-primary" aria-hidden="true" /> Department API Keys
           </h2>
           <form onSubmit={handleCreateKey} className="space-y-2.5">
             <input
@@ -119,10 +122,10 @@ export default function ApiAccessAdminPage() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Key label (e.g. Municipal ERP Sync)"
-              className="w-full px-3 py-2 min-h-[40px] rounded-lg border border-[#CBD5E1] text-sm"
+              className="control-compact w-full"
             />
             <div className="flex gap-2">
-              <select value={deptId} onChange={(e) => setDeptId(e.target.value)} className="flex-1 px-3 py-2 min-h-[40px] rounded-lg border border-[#CBD5E1] text-sm bg-white">
+              <select value={deptId} onChange={(e) => setDeptId(e.target.value)} className="control-compact flex-1">
                 {depts.map((d) => <option key={d._id} value={d._id}>{d.name}</option>)}
               </select>
               <Button type="submit" size="sm">
@@ -131,22 +134,22 @@ export default function ApiAccessAdminPage() {
             </div>
           </form>
 
-          <div className="divide-y divide-[#E2E8F0]">
+          <div className="divide-y divide-border">
             {keys.map((k) => (
               <div key={k._id} className="py-3 flex items-center justify-between gap-2 text-xs">
                 <div>
-                  <div className="font-semibold text-[#17202A]">{k.name}</div>
-                  <div className="font-mono text-[#52606D]">{k.prefix}•••• · {k.departmentId?.code}</div>
+                  <div className="font-bold text-text">{k.name}</div>
+                  <div className="font-mono text-muted mt-0.5">{k.prefix}•••• · {k.departmentId?.code}</div>
                 </div>
                 {k.revoked ? (
-                  <span className="px-2 py-0.5 rounded bg-[#F1F5F9] text-[#52606D] font-semibold">Revoked</span>
+                  <span className="px-2.5 py-0.5 rounded-full bg-surface-muted text-muted font-semibold">Revoked</span>
                 ) : (
                   <button
                     type="button"
                     onClick={() => handleRevoke(k._id)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-[#F2B8BA] text-[#8E2226] hover:bg-[#FCEBEC] cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-emergency-border text-emergency-text hover:bg-emergency-soft font-semibold cursor-pointer transition-colors"
                   >
-                    <Ban className="w-3 h-3" /> Revoke
+                    <Ban className="w-3 h-3" aria-hidden="true" /> Revoke
                   </button>
                 )}
               </div>
@@ -155,7 +158,7 @@ export default function ApiAccessAdminPage() {
         </Card>
 
         <Card className="p-5 space-y-4">
-          <h2 className="text-sm font-semibold text-[#17202A]">HMAC-Signed Webhooks</h2>
+          <h2 className="text-sm font-bold text-text m-0">HMAC-Signed Webhooks</h2>
           <form onSubmit={handleAddWebhook} className="flex gap-2">
             <input
               type="url"
@@ -163,22 +166,27 @@ export default function ApiAccessAdminPage() {
               value={hookUrl}
               onChange={(e) => setHookUrl(e.target.value)}
               placeholder="https://agency.example/webhooks/cityease"
-              className="flex-1 px-3 py-2 min-h-[40px] rounded-lg border border-[#CBD5E1] text-sm"
+              className="control-compact flex-1"
             />
             <Button type="submit" size="sm">Register</Button>
           </form>
-          <p className="text-xs text-[#52606D]">
-            Events: <code className="font-mono">report.created</code>, <code className="font-mono">report.updated</code>,{' '}
-            <code className="font-mono">corridor.started</code>, <code className="font-mono">corridor.ended</code>. Signed with <code className="font-mono">X-CityEase-Signature</code> (3 retries).
+          <p className="text-xs text-muted leading-relaxed m-0">
+            Events: <code className="font-mono bg-surface-muted px-1 rounded">report.created</code>,{' '}
+            <code className="font-mono bg-surface-muted px-1 rounded">report.updated</code>,{' '}
+            <code className="font-mono bg-surface-muted px-1 rounded">corridor.started</code>,{' '}
+            <code className="font-mono bg-surface-muted px-1 rounded">corridor.ended</code>. Signed with{' '}
+            <code className="font-mono bg-surface-muted px-1 rounded">X-CityEase-Signature</code> (3 retries).
           </p>
-          <div className="divide-y divide-[#E2E8F0]">
+          <div className="divide-y divide-border">
             {webhooks.length === 0 ? (
-              <p className="text-xs text-[#52606D] py-4">No webhooks registered yet.</p>
+              <p className="text-xs text-muted py-4 m-0">No webhooks registered yet.</p>
             ) : (
               webhooks.map((w) => (
                 <div key={w._id} className="py-2.5 text-xs">
-                  <div className="font-mono text-[#0B3D5C] truncate">{w.url}</div>
-                  <div className="text-[#52606D]">{w.departmentId?.code} · {w.deliveries?.length || 0} recent delivery attempt(s)</div>
+                  <div className="font-mono text-primary truncate">{w.url}</div>
+                  <div className="text-muted mt-0.5 tabular-nums">
+                    {w.departmentId?.code} · {w.deliveries?.length || 0} recent delivery attempt(s)
+                  </div>
                 </div>
               ))
             )}

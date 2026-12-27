@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   User,
@@ -10,12 +10,38 @@ import {
   Shield,
   Info,
   Navigation,
+  ArrowRight,
 } from 'lucide-react';
-import { Card, Button } from '../shared/components/UI';
+import { Card, PageHeader, Button } from '../shared/components/UI';
+import PaletteSwitcher from '../shared/components/PaletteSwitcher';
 import { useAuth } from '../context/AuthContext';
 import { ROLE_LABELS, OFFICIAL_ROLES } from '../shared/constants';
 import { STRINGS } from '../shared/strings';
 import { subscribeWebPush, unsubscribeWebPush } from '../shared/pushHelper';
+
+function ToggleSwitch({ checked, onToggle, label }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      onClick={onToggle}
+      className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border transition-colors cursor-pointer ${
+        checked
+          ? 'bg-[#0E7C6B] border-[#0A6254]'
+          : 'bg-[#E3E1DA] border-[#8A877E]'
+      }`}
+    >
+      <span
+        aria-hidden="true"
+        className={`inline-block h-5 w-5 rounded-full bg-white shadow-xs transition-transform ${
+          checked ? 'translate-x-6' : 'translate-x-0.5'
+        }`}
+      />
+    </button>
+  );
+}
 
 export default function ProfilePage() {
   const { user, logout, setAuthModalOpen, updateLocationConsent, pushCurrentLocation, refreshMe } = useAuth();
@@ -77,30 +103,40 @@ export default function ProfilePage() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-xl font-bold text-[#0B3D5C]">Profile & Privacy</h1>
+      <PageHeader
+        eyebrow="Account"
+        title="Profile & Privacy"
+        description="Manage notification preferences, location consent, and role access."
+      />
 
       {!user ? (
-        <Card className="p-6 text-center space-y-3">
-          <div className="w-12 h-12 rounded-full bg-[#EBF2F6] text-[#0B3D5C] flex items-center justify-center mx-auto">
+        <Card className="p-8 text-center space-y-3">
+          <div className="w-14 h-14 rounded-2xl bg-[#EFECE4] border border-[#E3E1DA] text-[#162B44] flex items-center justify-center mx-auto">
             <User className="w-6 h-6" aria-hidden="true" />
           </div>
-          <h2 className="text-base font-semibold text-[#17202A]">Not signed in</h2>
-          <p className="text-sm text-[#52606D]">
-            Sign in with Phone OTP (citizen) or Email/Password (official or demo roles).
+          <h2 className="text-lg font-bold text-[#14171D] m-0">Not signed in</h2>
+          <p className="text-sm text-[#525866] max-w-xs mx-auto m-0">
+            Sign in with Phone OTP (citizen) or Email &amp; Password (official or demo roles).
           </p>
-          <Button onClick={() => setAuthModalOpen(true)}>Sign In</Button>
+          <div className="pt-2">
+            <Button onClick={() => setAuthModalOpen(true)}>Sign In</Button>
+          </div>
         </Card>
       ) : (
         <>
-          <Card className="p-4 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="w-12 h-12 rounded-full bg-[#0B3D5C] text-white flex items-center justify-center font-bold text-lg shrink-0">
+          <Card className="p-5 flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-3.5 min-w-0">
+              <div className="w-13 h-13 rounded-2xl bg-[#162B44] text-white flex items-center justify-center font-display font-bold text-xl shrink-0 shadow-[0_2px_8px_rgba(22,43,68,0.22)]">
                 {user.name?.[0]?.toUpperCase() || 'C'}
               </div>
               <div className="min-w-0">
-                <div className="font-semibold text-[#17202A] truncate">{user.name}</div>
-                <div className="text-xs text-[#52606D] truncate">{user.email || user.phone}</div>
-                <div className="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded bg-[#EBF2F6] text-[#0B3D5C] text-[11px] font-semibold">
+                <div className="font-display font-bold text-[#14171D] text-base truncate">
+                  {user.name}
+                </div>
+                <div className="text-xs font-mono text-[#525866] truncate mt-0.5">
+                  {user.email || user.phone}
+                </div>
+                <div className="inline-flex items-center gap-1 mt-1.5 px-2.5 py-0.5 rounded-full bg-[#EDF2F7] border border-[#C9D6E5] text-[#162B44] text-[11px] font-semibold">
                   <Shield className="w-3 h-3" aria-hidden="true" />
                   {ROLE_LABELS[user.role] || user.role}
                 </div>
@@ -115,70 +151,92 @@ export default function ProfilePage() {
           {OFFICIAL_ROLES.includes(user.role) && (
             <Link
               to="/admin"
-              className="flex items-center justify-between p-4 rounded-lg bg-[#0B3D5C] text-white hover:bg-[#082F47] transition-colors"
+              className="bento-tile flex items-center justify-between p-4 sm:p-5 rounded-2xl bg-[#162B44] text-white no-underline shadow-[0_4px_14px_-4px_rgba(22,43,68,0.3)]"
             >
-              <div className="flex items-center gap-2.5">
-                <LayoutDashboard className="w-5 h-5 text-[#0F9D8A]" aria-hidden="true" />
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-white/12 flex items-center justify-center shrink-0">
+                  <LayoutDashboard className="w-5 h-5 text-[#46C1AC]" aria-hidden="true" />
+                </div>
                 <div>
-                  <div className="text-sm font-semibold">Open Government Dashboard</div>
-                  <div className="text-xs text-white/80">Reports, corridors, heatmaps, alerts & settings</div>
+                  <div className="font-display text-sm font-bold">Open Government Dashboard</div>
+                  <div className="text-xs text-white/80">
+                    Reports, corridors, heatmaps, alerts &amp; settings
+                  </div>
                 </div>
               </div>
+              <ArrowRight className="w-5 h-5 shrink-0" aria-hidden="true" />
             </Link>
           )}
 
           {user.role === 'ambulance_driver' && (
             <Link
               to="/driver"
-              className="flex items-center gap-2.5 p-4 rounded-lg bg-[#0B3D5C] text-white hover:bg-[#082F47]"
+              className="bento-tile flex items-center justify-between p-4 sm:p-5 rounded-2xl bg-[#162B44] text-white no-underline"
             >
-              <Navigation className="w-5 h-5 text-[#0F9D8A]" aria-hidden="true" />
-              <span className="text-sm font-semibold">Open Ambulance Driver Mode</span>
+              <div className="flex items-center gap-3">
+                <Navigation className="w-5 h-5 text-[#46C1AC]" aria-hidden="true" />
+                <span className="text-sm font-bold">Open Ambulance Driver Mode</span>
+              </div>
+              <ArrowRight className="w-5 h-5 shrink-0" aria-hidden="true" />
             </Link>
           )}
 
-          <Card className="p-4 space-y-4">
-            <h2 className="text-sm font-semibold text-[#17202A]">Privacy & Notifications</h2>
+          <Card className="p-5 space-y-4">
+            <h2 className="text-sm font-bold text-[#14171D] m-0">Privacy &amp; Notifications</h2>
 
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex items-start gap-2.5">
-                <MapPin className="w-4 h-4 text-[#0B3D5C] mt-0.5 shrink-0" aria-hidden="true" />
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex items-start gap-3">
+                <div className="w-9 h-9 rounded-xl bg-[#EFECE4] text-[#162B44] flex items-center justify-center shrink-0 mt-0.5">
+                  <MapPin className="w-4 h-4" aria-hidden="true" />
+                </div>
                 <div>
-                  <div className="text-sm font-medium text-[#17202A]">Location Consent</div>
-                  <p className="text-xs text-[#52606D] mt-0.5">{STRINGS.locationConsent.reason}</p>
-                  {locStatus && <p className="text-xs font-medium text-[#0F9D8A] mt-1">{locStatus}</p>}
+                  <div className="text-sm font-semibold text-[#14171D]">Location Consent</div>
+                  <p className="text-xs text-[#525866] mt-0.5 leading-relaxed m-0">
+                    {STRINGS.locationConsent.reason}
+                  </p>
+                  {locStatus && (
+                    <p className="text-xs font-semibold text-[#0A5F52] mt-1 m-0">{locStatus}</p>
+                  )}
                 </div>
               </div>
-              <Button
-                size="sm"
-                variant={user.locationConsent ? 'accent' : 'secondary'}
-                onClick={handleToggleConsent}
-                className="shrink-0"
-              >
-                {user.locationConsent ? 'On' : 'Off'}
-              </Button>
+              <ToggleSwitch
+                checked={Boolean(user.locationConsent)}
+                onToggle={handleToggleConsent}
+                label="Toggle location consent"
+              />
             </div>
 
-            <div className="border-t border-[#E2E8F0] pt-3 flex items-start justify-between gap-3">
-              <div className="flex items-start gap-2.5">
-                <Bell className="w-4 h-4 text-[#0B3D5C] mt-0.5 shrink-0" aria-hidden="true" />
+            <div className="border-t border-[#E3E1DA] pt-4 flex items-start justify-between gap-4">
+              <div className="flex items-start gap-3">
+                <div className="w-9 h-9 rounded-xl bg-[#EFECE4] text-[#162B44] flex items-center justify-center shrink-0 mt-0.5">
+                  <Bell className="w-4 h-4" aria-hidden="true" />
+                </div>
                 <div>
-                  <div className="text-sm font-medium text-[#17202A]">Web Push Alerts</div>
-                  <p className="text-xs text-[#52606D] mt-0.5">
+                  <div className="text-sm font-semibold text-[#14171D]">Web Push Alerts</div>
+                  <p className="text-xs text-[#525866] mt-0.5 leading-relaxed m-0">
                     Receive nearby Green Corridor and report status alerts when the app is closed.
                   </p>
-                  {pushStatus && <p className="text-xs font-medium text-[#0F9D8A] mt-1">{pushStatus}</p>}
+                  {pushStatus && (
+                    <p className="text-xs font-semibold text-[#0A5F52] mt-1 m-0">{pushStatus}</p>
+                  )}
                 </div>
               </div>
-              <Button
-                size="sm"
-                variant={user.hasPushSubscription ? 'accent' : 'secondary'}
-                onClick={handlePushToggle}
-                className="shrink-0"
-              >
-                {user.hasPushSubscription ? 'Enabled' : 'Enable'}
-              </Button>
+              <ToggleSwitch
+                checked={Boolean(user.hasPushSubscription)}
+                onToggle={handlePushToggle}
+                label="Toggle web push alerts"
+              />
             </div>
+          </Card>
+
+          <Card className="p-5 space-y-3">
+            <div>
+              <h2 className="text-sm font-bold text-text m-0">Appearance Palette</h2>
+              <p className="text-xs text-muted m-0 mt-0.5">
+                Choose your preferred look — opens in crisp Mono by default.
+              </p>
+            </div>
+            <PaletteSwitcher />
           </Card>
 
           <Button variant="secondary" className="w-full" onClick={() => setAuthModalOpen(true)}>
@@ -190,8 +248,10 @@ export default function ProfilePage() {
       {installPrompt && (
         <Card className="p-4 flex items-center justify-between gap-3">
           <div>
-            <div className="text-sm font-semibold text-[#17202A]">Install CityEase App</div>
-            <p className="text-xs text-[#52606D]">Add to home screen for faster access and offline support.</p>
+            <div className="text-sm font-bold text-[#14171D]">Install CityEase App</div>
+            <p className="text-xs text-[#525866] m-0">
+              Add to home screen for faster access and offline support.
+            </p>
           </div>
           <Button size="sm" onClick={handleInstall}>
             <Download className="w-4 h-4" aria-hidden="true" />
@@ -200,14 +260,16 @@ export default function ProfilePage() {
         </Card>
       )}
 
-      <Card className="p-4 bg-[#EBF2F6] border-[#C8DCE8]">
+      <Card className="p-4 bg-[#EDF2F7] border-[#C9D6E5]">
         <div className="flex items-start gap-2.5">
-          <Info className="w-4 h-4 text-[#0B3D5C] shrink-0 mt-0.5" aria-hidden="true" />
+          <Info className="w-4 h-4 text-[#162B44] shrink-0 mt-0.5" aria-hidden="true" />
           <div>
-            <h2 className="text-xs font-semibold text-[#0B3D5C] uppercase tracking-wider">
+            <h2 className="text-[11px] font-mono font-bold text-[#162B44] uppercase tracking-wider m-0">
               {STRINGS.pwaLimits.title}
             </h2>
-            <p className="text-xs text-[#17202A] mt-1 leading-relaxed">{STRINGS.pwaLimits.body}</p>
+            <p className="text-xs text-[#14171D] mt-1 leading-relaxed m-0">
+              {STRINGS.pwaLimits.body}
+            </p>
           </div>
         </div>
       </Card>

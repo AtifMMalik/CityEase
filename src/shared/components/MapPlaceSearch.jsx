@@ -119,7 +119,7 @@ export default function MapPlaceSearch({
     <div ref={wrapRef} className={`relative space-y-1.5 ${className}`}>
       <div className="flex gap-2">
         <div className="relative flex-1">
-          <Search className="w-4 h-4 text-[#94A3B8] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+          <Search className="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
           <input
             type="search"
             value={query}
@@ -136,17 +136,17 @@ export default function MapPlaceSearch({
             }}
             placeholder={placeholder}
             aria-label={placeholder}
-            className="w-full pl-9 pr-8 py-2 min-h-[42px] rounded-lg border border-[#CBD5E1] bg-white text-sm focus:border-[#0B3D5C]"
+            className="control-compact w-full pl-9 pr-8 min-h-[42px]"
           />
           {searching ? (
-            <Loader2 className="w-4 h-4 animate-spin text-[#0B3D5C] absolute right-2.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
+            <Loader2 className="w-4 h-4 animate-spin text-primary absolute right-2.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
           ) : (
             query && (
               <button
                 type="button"
                 onClick={() => { setQuery(''); setResults([]); setOpen(false); }}
                 aria-label="Clear search"
-                className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-[#94A3B8] hover:text-[#17202A] cursor-pointer"
+                className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-muted hover:text-text cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -155,7 +155,7 @@ export default function MapPlaceSearch({
 
           {open && results.length > 0 && (
             <ul
-              className="absolute left-0 right-0 top-[calc(100%+4px)] z-[1000] bg-white border border-[#CBD5E1] rounded-lg shadow-lg max-h-56 overflow-y-auto thin-scroll m-0 p-1 list-none"
+              className="absolute left-0 right-0 top-[calc(100%+4px)] z-[1000] bg-white border border-border-strong/60 rounded-xl shadow-[0_14px_32px_-8px_rgba(20,23,29,0.16)] max-h-56 overflow-y-auto thin-scroll m-0 p-1.5 list-none"
               role="listbox"
             >
               {results.map((item) => (
@@ -163,10 +163,10 @@ export default function MapPlaceSearch({
                   <button
                     type="button"
                     onClick={() => handlePick(item)}
-                    className="w-full text-left px-3 py-2 rounded-md hover:bg-[#EBF2F6] flex items-start gap-2 cursor-pointer"
+                    className="w-full text-left px-3 py-2 rounded-lg hover:bg-surface-muted flex items-start gap-2 cursor-pointer transition-colors"
                   >
-                    <MapPin className="w-4 h-4 text-[#0F9D8A] shrink-0 mt-0.5" aria-hidden="true" />
-                    <span className="text-xs text-[#17202A] leading-snug line-clamp-2">
+                    <MapPin className="w-4 h-4 text-accent-text shrink-0 mt-0.5" aria-hidden="true" />
+                    <span className="text-xs text-text leading-snug line-clamp-2">
                       {item.display_name}
                     </span>
                   </button>
@@ -181,20 +181,20 @@ export default function MapPlaceSearch({
             type="button"
             onClick={handleUseGps}
             disabled={locating}
-            className="inline-flex items-center justify-center gap-1.5 px-3 min-h-[42px] rounded-lg border border-[#CBD5E1] bg-white hover:bg-[#EBF2F6] text-xs font-semibold text-[#0B3D5C] shrink-0 cursor-pointer disabled:opacity-60"
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 min-h-[42px] rounded-[10px] border border-[#8A877E] bg-white hover:bg-surface-subtle hover:border-primary text-xs font-semibold text-primary shrink-0 cursor-pointer disabled:opacity-60 transition-colors"
             title="Use current live GPS location"
           >
             {locating ? (
               <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
             ) : (
-              <LocateFixed className="w-4 h-4 text-[#0F9D8A]" aria-hidden="true" />
+              <LocateFixed className="w-4 h-4 text-accent-text" aria-hidden="true" />
             )}
             <span className="hidden sm:inline">{gpsLabel}</span>
           </button>
         )}
       </div>
 
-      {gpsError && <p className="text-[11px] text-[#8E2226] m-0">{gpsError}</p>}
+      {gpsError && <p className="text-[11.5px] text-emergency-text m-0">{gpsError}</p>}
     </div>
   );
 }

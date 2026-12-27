@@ -5,7 +5,7 @@ import MapPlaceSearch from './MapPlaceSearch';
 
 const pinIcon = L.divIcon({
   className: 'custom-civic-pin',
-  html: `<div style="width:28px;height:28px;border-radius:50% 50% 50% 0;background:#0B3D5C;transform:rotate(-45deg);border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;"><div style="width:8px;height:8px;border-radius:50%;background:#0F9D8A;transform:rotate(45deg);"></div></div>`,
+  html: `<div style="width:28px;height:28px;border-radius:50% 50% 50% 0;background:#162B44;transform:rotate(-45deg);border:3px solid #fff;box-shadow:0 3px 10px rgba(22,43,68,0.32);display:flex;align-items:center;justify-content:center;"><div style="width:8px;height:8px;border-radius:50%;background:#46C1AC;transform:rotate(45deg);"></div></div>`,
   iconSize: [28, 28],
   iconAnchor: [14, 28],
 });
@@ -80,7 +80,7 @@ export default function LocationPickerMap({
           }}
         />
       )}
-      <div className="rounded-lg overflow-hidden border border-[#CBD5E1]" style={{ height }}>
+      <div className="rounded-xl overflow-hidden border border-border-strong/60 shadow-[0_1px_2px_rgba(20,23,29,0.04)]" style={{ height }}>
         <MapContainer
           center={[lat, lng]}
           zoom={15}

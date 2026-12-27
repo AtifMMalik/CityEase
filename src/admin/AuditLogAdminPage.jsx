@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { Card, ErrorBanner, LoadingState } from '../shared/components/UI';
+import { useEffect, useState } from 'react';
+import { Card, PageHeader, ErrorBanner, LoadingState } from '../shared/components/UI';
 import api from '../api/client';
 
 export default function AuditLogAdminPage() {
@@ -20,41 +20,51 @@ export default function AuditLogAdminPage() {
 
   return (
     <div className="space-y-4">
-      <div>
-        <h1 className="text-2xl font-bold text-[#0B3D5C]">Audit Log</h1>
-        <p className="text-sm text-[#52606D]">
-          Tracks security events including Super Admin views of bribery reports, API key lifecycle, and status changes.
-        </p>
-      </div>
+      <PageHeader
+        eyebrow="Security & Governance"
+        title="Audit Log"
+        description="Tracks security events including Super Admin views of bribery reports, API key lifecycle, and status changes."
+      />
 
       <ErrorBanner message={error} />
 
       <Card className="overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <caption className="visually-hidden">System audit log</caption>
-            <thead className="bg-[#F8FAFC] text-xs font-semibold text-[#52606D] uppercase tracking-wider border-b border-[#E2E8F0]">
+        <div
+          tabIndex={0}
+          role="region"
+          aria-label="System audit log table"
+          className="responsive-table-wrap stack-on-narrow thin-scroll"
+        >
+          <table className="text-left text-sm">
+            <thead className="bg-surface-subtle text-[11px] font-mono font-semibold text-muted uppercase tracking-wider">
               <tr>
-                <th scope="col" className="px-4 py-3">Time</th>
-                <th scope="col" className="px-4 py-3">Actor</th>
-                <th scope="col" className="px-4 py-3">Action</th>
-                <th scope="col" className="px-4 py-3">Resource</th>
-                <th scope="col" className="px-4 py-3">Details</th>
+                <th scope="col" className="px-4 py-3 border-b border-border">Time</th>
+                <th scope="col" className="px-4 py-3 border-b border-border">Actor</th>
+                <th scope="col" className="px-4 py-3 border-b border-border">Action</th>
+                <th scope="col" className="px-4 py-3 border-b border-border">Resource</th>
+                <th scope="col" className="px-4 py-3 border-b border-border">Details</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E2E8F0]">
+            <tbody>
               {logs.map((l) => (
-                <tr key={l._id} className={l.action?.startsWith('bribery.') ? 'bg-[#FDF5E3]/50' : 'hover:bg-[#F8FAFC]'}>
-                  <td className="px-4 py-2.5 text-xs text-[#52606D] whitespace-nowrap">
+                <tr
+                  key={l._id}
+                  className={l.action?.startsWith('bribery.') ? 'bg-warning-soft/60' : 'hover:bg-surface-subtle'}
+                >
+                  <td data-label="Time" className="px-4 py-2.5 text-xs font-mono tabular-nums text-muted whitespace-nowrap border-b border-border">
                     {new Date(l.createdAt).toLocaleString()}
                   </td>
-                  <td className="px-4 py-2.5 text-xs">
-                    <div className="font-medium text-[#17202A]">{l.actorName}</div>
-                    <div className="text-[#52606D]">{l.actorRole}</div>
+                  <td data-label="Actor" className="px-4 py-2.5 text-xs border-b border-border">
+                    <div className="font-semibold text-text">{l.actorName}</div>
+                    <div className="text-muted">{l.actorRole}</div>
                   </td>
-                  <td className="px-4 py-2.5 font-mono text-xs text-[#0B3D5C] font-medium">{l.action}</td>
-                  <td className="px-4 py-2.5 text-xs text-[#52606D]">{l.resourceType}</td>
-                  <td className="px-4 py-2.5 text-xs font-mono text-[#52606D] max-w-xs truncate">
+                  <td data-label="Action" className="px-4 py-2.5 font-mono text-xs text-primary font-semibold border-b border-border">
+                    {l.action}
+                  </td>
+                  <td data-label="Resource" className="px-4 py-2.5 text-xs text-muted border-b border-border">
+                    {l.resourceType}
+                  </td>
+                  <td data-label="Details" className="px-4 py-2.5 text-xs font-mono text-muted max-w-xs truncate border-b border-border">
                     {JSON.stringify(l.details || {})}
                   </td>
                 </tr>

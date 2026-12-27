@@ -1,7 +1,7 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Camera, ShieldCheck, Lock, CheckCircle2, X, MapPin } from 'lucide-react';
-import { Button, Card, Call112Button, ErrorBanner } from '../shared/components/UI';
+import { useState, useRef, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Camera, ShieldCheck, Lock, CheckCircle2, X, MapPin } from 'lucide-react';
+import { Button, Card, PageHeader, Call112Button, ErrorBanner } from '../shared/components/UI';
 import { CITY_CENTER, SAFEREPORT_TYPES } from '../shared/constants';
 import { compressImageFile, validateVideoFile } from '../shared/imageCompress';
 import { enqueueOfflineReport } from '../shared/offlineQueue';
@@ -13,7 +13,7 @@ export default function SafeReportPage() {
   const { user, setAuthModalOpen, isOnline } = useAuth();
   const cameraInputRef = useRef(null);
 
-  const [selected, setSelected] = useState(null); // SAFEREPORT_TYPES item
+  const [selected, setSelected] = useState(null);
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState('');
   const [isVideo, setIsVideo] = useState(false);
@@ -47,12 +47,10 @@ export default function SafeReportPage() {
     }
   };
 
-  // One tap on a type opens camera immediately and attaches location & time
   const handleSelectType = (item) => {
     setSelected(item);
     setError('');
     captureLocation();
-    // Open native camera on next frame
     setTimeout(() => {
       if (cameraInputRef.current) cameraInputRef.current.click();
     }, 50);
@@ -145,24 +143,25 @@ export default function SafeReportPage() {
 
   if (done || savedOffline) {
     return (
-      <Card className="p-6 text-center space-y-4">
-        <div className="w-12 h-12 rounded-full bg-[#E6F6F3] text-[#0F9D8A] flex items-center justify-center mx-auto">
-          <CheckCircle2 className="w-6 h-6" aria-hidden="true" />
+      <Card className="p-8 text-center space-y-4">
+        <div className="w-14 h-14 rounded-2xl bg-[#E5F3ED] border border-accent-soft-border text-accent-text flex items-center justify-center mx-auto">
+          <CheckCircle2 className="w-7 h-7" aria-hidden="true" />
         </div>
-        <h1 className="text-xl font-bold text-[#0B3D5C]">
+        <h1 className="text-xl font-bold text-text m-0">
           {savedOffline ? 'Saved Offline (Not sent yet)' : 'SafeReport Received'}
         </h1>
         {done ? (
           <>
-            <p className="text-sm text-[#52606D]">
-              Tracking ID: <strong className="font-mono text-[#0B3D5C]">{done.trackingId}</strong>
+            <p className="text-sm text-muted m-0">
+              Tracking ID:{' '}
+              <strong className="font-mono tabular-nums text-primary">#{done.trackingId}</strong>
             </p>
-            <p className="text-xs text-[#52606D]">
+            <p className="text-xs text-muted m-0">
               {done.type === 'bribery'
                 ? 'Routed exclusively to the State Vigilance Bureau (never police).'
                 : `Routed to ${done.departmentId?.name || 'your jurisdiction police station'}.`}
             </p>
-            <div className="flex flex-col sm:flex-row gap-2 justify-center pt-2">
+            <div className="flex flex-col sm:flex-row gap-2.5 justify-center pt-2">
               <Button onClick={() => navigate(`/reports/${done._id}`)}>View Status</Button>
               <Button variant="secondary" onClick={() => navigate('/')}>Home</Button>
             </div>
@@ -176,26 +175,23 @@ export default function SafeReportPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-2">
-        <Link to="/" aria-label="Back to Home" className="w-10 h-10 rounded-lg hover:bg-[#EBF2F6] inline-flex items-center justify-center text-[#0B3D5C]">
-          <ArrowLeft className="w-5 h-5" />
-        </Link>
-        <div>
-          <h1 className="text-xl font-bold text-[#0B3D5C]">SafeReport</h1>
-          <p className="text-xs text-[#52606D]">Crime & corruption reporting — no public feed or public map.</p>
-        </div>
-      </div>
+      <PageHeader
+        eyebrow="03 / SafeReport"
+        title="Private Safety Reporting"
+        description="Crime & corruption reporting — no public feed or public map."
+        backTo="/"
+        backLabel="Back to Home"
+      />
 
-      {/* Mandatory Call 112 Banner on every crime/emergency screen */}
-      <Card className="p-3.5 bg-[#FCEBEC] border-[#F2B8BA] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="text-xs text-[#8E2226]">
-          <strong className="block text-sm">In immediate danger?</strong>
+      {/* Emergency Call 112 Banner */}
+      <Card className="p-4 bg-emergency-soft border-emergency-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="text-xs text-emergency-text leading-relaxed">
+          <strong className="block text-sm font-bold">In immediate danger?</strong>
           SafeReport does not replace police dispatch. Call emergency services immediately.
         </div>
-        <Call112Button compact className="shrink-0" />
+        <Call112Button compact className="shrink-0 self-start sm:self-center" />
       </Card>
 
-      {/* Hidden camera input triggered directly on one tap */}
       <input
         ref={cameraInputRef}
         type="file"
@@ -208,8 +204,10 @@ export default function SafeReportPage() {
       <ErrorBanner message={error} />
 
       {!selected ? (
-        <div className="space-y-2.5">
-          <h2 className="text-sm font-semibold text-[#17202A]">Tap incident type to open camera</h2>
+        <div className="space-y-3">
+          <h2 className="text-sm font-bold text-text m-0">
+            Tap incident type to open camera
+          </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             {SAFEREPORT_TYPES.map((item) => {
               const isBribery = item.type === 'bribery';
@@ -218,72 +216,90 @@ export default function SafeReportPage() {
                   key={item.id}
                   type="button"
                   onClick={() => handleSelectType(item)}
-                  className={`text-left p-4 rounded-lg border transition-colors cursor-pointer min-h-[76px] ${
+                  className={`text-left p-4 rounded-2xl border transition-all cursor-pointer min-h-[82px] shadow-[0_1px_2px_rgba(20,23,29,0.03)] hover:-translate-y-0.5 ${
                     isBribery
-                      ? 'bg-[#FDF5E3] border-[#F2D99C] hover:border-[#E8A317]'
-                      : 'bg-white border-[#E2E8F0] hover:border-[#0B3D5C]'
+                      ? 'bg-warning-soft border-warning-border hover:border-[#7A4F02]'
+                      : 'bg-white border-border hover:border-primary hover:shadow-[0_8px_18px_-8px_rgba(20,23,29,0.12)]'
                   }`}
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="font-semibold text-sm text-[#17202A]">{item.label}</span>
-                    {isBribery ? (
-                      <Lock className="w-4 h-4 text-[#8C5E04]" aria-hidden="true" />
-                    ) : (
-                      <Camera className="w-4 h-4 text-[#0B3D5C]" aria-hidden="true" />
-                    )}
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold text-sm text-text">{item.label}</span>
+                    <div
+                      className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
+                        isBribery ? 'bg-white/70 text-warning-text' : 'bg-primary-soft text-primary'
+                      }`}
+                    >
+                      {isBribery ? (
+                        <Lock className="w-4 h-4" aria-hidden="true" />
+                      ) : (
+                        <Camera className="w-4 h-4" aria-hidden="true" />
+                      )}
+                    </div>
                   </div>
-                  <p className="text-xs text-[#52606D] mt-1">{item.desc}</p>
+                  <p className="text-xs text-muted mt-1.5 m-0 leading-snug">{item.desc}</p>
                 </button>
               );
             })}
           </div>
-          <p className="text-xs text-[#52606D] flex items-center gap-1.5 pt-1">
-            <ShieldCheck className="w-4 h-4 text-[#0F9D8A] shrink-0" aria-hidden="true" />
-            Reports are private. Video limit: 30 seconds / 25 MB.
+          <p className="text-xs text-muted flex items-center gap-2 pt-1 m-0">
+            <ShieldCheck className="w-4 h-4 text-accent-text shrink-0" aria-hidden="true" />
+            Reports are strictly private. Video limit: 30 seconds / 25 MB.
           </p>
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4">
-          <Card className="p-4 space-y-3">
-            <div className="flex items-center justify-between">
+          <Card className="p-5 space-y-3">
+            <div className="flex items-center justify-between gap-2">
               <div>
-                <div className="text-xs font-semibold uppercase tracking-wider text-[#52606D]">
+                <div className="text-[11px] font-mono font-semibold uppercase tracking-wider text-muted">
                   {selected.type === 'bribery' ? 'Vigilance Only (Private)' : 'Police Jurisdiction Report'}
                 </div>
-                <div className="text-base font-bold text-[#0B3D5C]">{selected.label}</div>
+                <div className="text-lg font-bold text-text">{selected.label}</div>
               </div>
-              <Button size="sm" variant="ghost" onClick={() => { clearMedia(); setSelected(null); }}>
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => {
+                  clearMedia();
+                  setSelected(null);
+                }}
+              >
                 Change
               </Button>
             </div>
 
-            <div className="flex items-center gap-1.5 text-xs text-[#52606D]">
-              <MapPin className="w-3.5 h-3.5 text-[#0F9D8A]" aria-hidden="true" />
-              <span>Location attached ({lat.toFixed(4)}, {lng.toFixed(4)}) · {capturedAt}</span>
+            <div className="flex items-center gap-1.5 text-xs font-mono tabular-nums text-muted">
+              <MapPin className="w-3.5 h-3.5 text-accent-text shrink-0" aria-hidden="true" />
+              <span>
+                {lat.toFixed(4)}, {lng.toFixed(4)} · {capturedAt}
+              </span>
             </div>
 
-            {/* Camera evidence preview */}
             {preview ? (
-              <div className="relative rounded-lg overflow-hidden border border-[#E2E8F0] bg-black">
+              <div className="relative rounded-xl overflow-hidden border border-border bg-[#14171D]">
                 {isVideo ? (
                   <video src={preview} controls className="w-full max-h-64" />
                 ) : (
-                  <img src={preview} alt="Captured evidence" className="w-full max-h-64 object-contain" />
+                  <img
+                    src={preview}
+                    alt="Captured evidence"
+                    className="w-full max-h-64 object-contain"
+                  />
                 )}
                 <button
                   type="button"
                   onClick={clearMedia}
                   aria-label="Remove evidence"
-                  className="absolute top-2 right-2 w-8 h-8 rounded-full bg-black/70 text-white flex items-center justify-center cursor-pointer"
+                  className="absolute top-2 right-2 w-8 h-8 rounded-full bg-black/75 text-white flex items-center justify-center cursor-pointer"
                 >
-                  <X className="w-4 h-4" />
+                  <X className="w-4 h-4" aria-hidden="true" />
                 </button>
               </div>
             ) : (
               <button
                 type="button"
                 onClick={() => cameraInputRef.current?.click()}
-                className="w-full py-6 rounded-lg border-2 border-dashed border-[#CBD5E1] hover:border-[#0B3D5C] flex flex-col items-center gap-1.5 text-sm font-medium text-[#0B3D5C] cursor-pointer"
+                className="w-full py-7 rounded-xl border-2 border-dashed border-[#B9B4A6] bg-surface-subtle hover:border-primary flex flex-col items-center gap-1.5 text-sm font-semibold text-primary cursor-pointer transition-colors"
               >
                 <Camera className="w-6 h-6" aria-hidden="true" />
                 <span>Capture Photo or Video (max 30 s / 25 MB)</span>
@@ -292,26 +308,26 @@ export default function SafeReportPage() {
           </Card>
 
           {selected.type === 'bribery' && (
-            <Card className="p-4 space-y-3 border-[#F2D99C] bg-[#FFFDF7]">
-              <h2 className="text-sm font-semibold text-[#8C5E04]">Vigilance Details</h2>
+            <Card className="p-5 space-y-3.5 border-warning-border bg-[#FEF9EC]">
+              <h2 className="text-sm font-bold text-warning-text m-0">Vigilance Details</h2>
               <label className="flex items-start gap-2.5 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={anonymous}
                   onChange={(e) => setAnonymous(e.target.checked)}
-                  className="mt-1 w-4 h-4 accent-[#0B3D5C]"
+                  className="mt-1 w-4 h-4 accent-primary"
                 />
-                <span className="text-sm text-[#17202A]">
+                <span className="text-sm text-text">
                   <strong>Anonymous to officers</strong>
-                  <span className="block text-xs text-[#52606D]">
-                    Your name, phone, and email are stripped from officer & admin views and API responses.
+                  <span className="block text-xs text-muted mt-0.5">
+                    Your name, phone, and email are stripped from officer &amp; admin views and API responses.
                   </span>
                 </span>
               </label>
 
               <div>
-                <label htmlFor="bribe-office" className="block text-xs font-medium text-[#17202A] mb-1">
-                  Government office / counter (optional)
+                <label htmlFor="bribe-office" className="block text-xs font-semibold text-text mb-1.5">
+                  Government office / counter <span className="font-normal text-muted">(optional)</span>
                 </label>
                 <input
                   id="bribe-office"
@@ -319,12 +335,12 @@ export default function SafeReportPage() {
                   value={briberyOffice}
                   onChange={(e) => setBriberyOffice(e.target.value)}
                   placeholder="e.g., Building Permit Desk"
-                  className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#CBD5E1] text-sm bg-white"
+                  className="control-input"
                 />
               </div>
               <div>
-                <label htmlFor="bribe-amount" className="block text-xs font-medium text-[#17202A] mb-1">
-                  Amount demanded (optional)
+                <label htmlFor="bribe-amount" className="block text-xs font-semibold text-text mb-1.5">
+                  Amount demanded <span className="font-normal text-muted">(optional)</span>
                 </label>
                 <input
                   id="bribe-amount"
@@ -333,15 +349,15 @@ export default function SafeReportPage() {
                   value={amountDemanded}
                   onChange={(e) => setAmountDemanded(e.target.value)}
                   placeholder="e.g., 2000"
-                  className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#CBD5E1] text-sm bg-white"
+                  className="control-input tabular-nums"
                 />
               </div>
             </Card>
           )}
 
-          <Card className="p-4">
-            <label htmlFor="safe-desc" className="block text-sm font-medium text-[#17202A] mb-1">
-              Additional note (optional)
+          <Card className="p-5">
+            <label htmlFor="safe-desc" className="block text-[13px] font-semibold text-text mb-1.5">
+              Additional note <span className="font-normal text-muted">(optional)</span>
             </label>
             <textarea
               id="safe-desc"
@@ -349,7 +365,7 @@ export default function SafeReportPage() {
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Any helpful context (vehicle plate, landmark, time)..."
-              className="w-full px-3 py-2 rounded-lg border border-[#CBD5E1] text-sm"
+              className="control-input"
             />
           </Card>
 

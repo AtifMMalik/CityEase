@@ -27,18 +27,48 @@ export const OFFICIAL_ROLES = [
 ];
 
 export const STATUS_META = {
-  submitted: { label: 'Submitted', bg: 'bg-[#EAE5D9]', text: 'text-[#3D3A34]', border: 'border-[#DBD5C6]' },
-  acknowledged: { label: 'Under Review', bg: 'bg-[#EAE5D9]', text: 'text-[#1C294A]', border: 'border-[#D3CDBD]' },
-  in_progress: { label: 'In Progress', bg: 'bg-[#F5EBD4]', text: 'text-[#7A520B]', border: 'border-[#E6D4AD]' },
-  resolved: { label: 'Resolved', bg: 'bg-[#E3EDE8]', text: 'text-[#2E5445]', border: 'border-[#C5D8CF]' },
-  rejected: { label: 'Rejected', bg: 'bg-[#ECEAE4]', text: 'text-[#5C5952]', border: 'border-[#D5D0C5]' },
+  submitted: {
+    label: 'Submitted',
+    bg: 'bg-[#EFECE4]',
+    text: 'text-[#3D3A34]',
+    border: 'border-[#D9D3C5]',
+    dot: 'bg-[#6F6A5E]',
+  },
+  acknowledged: {
+    label: 'Under Review',
+    bg: 'bg-[#EDF2F7]',
+    text: 'text-[#162B44]',
+    border: 'border-[#C9D6E5]',
+    dot: 'bg-[#162B44]',
+  },
+  in_progress: {
+    label: 'In Progress',
+    bg: 'bg-[#FEF4DC]',
+    text: 'text-[#7A4F02]',
+    border: 'border-[#EED192]',
+    dot: 'bg-[#D68F0B]',
+  },
+  resolved: {
+    label: 'Resolved',
+    bg: 'bg-[#E5F3ED]',
+    text: 'text-[#1C5C44]',
+    border: 'border-[#B9DACB]',
+    dot: 'bg-[#0E7C6B]',
+  },
+  rejected: {
+    label: 'Rejected',
+    bg: 'bg-[#FCEBEC]',
+    text: 'text-[#8E1F24]',
+    border: 'border-[#ECC1BE]',
+    dot: 'bg-[#C02E34]',
+  },
 };
 
 export const REPORT_TYPE_META = {
-  grievance: { label: 'Grievance', color: '#BA5E3E' },
-  garbage: { label: 'CleanSpot', color: '#4F7566' },
-  crime: { label: 'Crime', color: '#1C294A' },
-  bribery: { label: 'Bribery', color: '#8C5E04' },
+  grievance: { label: 'Grievance', color: '#A84D31', softBg: 'bg-[#F8EAE4]', softText: 'text-[#853B24]' },
+  garbage: { label: 'CleanSpot', color: '#3B6353', softBg: 'bg-[#E7F0EC]', softText: 'text-[#28473B]' },
+  crime: { label: 'Crime', color: '#162B44', softBg: 'bg-[#EDF2F7]', softText: 'text-[#162B44]' },
+  bribery: { label: 'Bribery', color: '#7A4F02', softBg: 'bg-[#FEF4DC]', softText: 'text-[#7A4F02]' },
 };
 
 export const GRIEVANCE_CATEGORIES = [
@@ -69,7 +99,25 @@ export const GARBAGE_CATEGORIES = [
 ];
 
 export const SEVERITY_META = {
-  info: { label: 'Info', bg: 'bg-[#EAE5D9]', text: 'text-[#1C294A]', border: 'border-[#D5CFC0]' },
-  warning: { label: 'Warning', bg: 'bg-[#F5EBD4]', text: 'text-[#7A520B]', border: 'border-[#E6D4AD]' },
-  emergency: { label: 'Emergency', bg: 'bg-[#FBECEA]', text: 'text-[#A8302E]', border: 'border-[#ECC1BE]' },
+  info: {
+    label: 'Info',
+    bg: 'bg-[#EDF2F7]',
+    text: 'text-[#162B44]',
+    border: 'border-[#C9D6E5]',
+    dot: 'bg-[#162B44]',
+  },
+  warning: {
+    label: 'Warning',
+    bg: 'bg-[#FEF4DC]',
+    text: 'text-[#7A4F02]',
+    border: 'border-[#EED192]',
+    dot: 'bg-[#D68F0B]',
+  },
+  emergency: {
+    label: 'Emergency',
+    bg: 'bg-[#FCEBEC]',
+    text: 'text-[#8E1F24]',
+    border: 'border-[#ECC1BE]',
+    dot: 'bg-[#C02E34]',
+  },
 };

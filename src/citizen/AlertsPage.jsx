@@ -1,7 +1,14 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { Bell, Zap, CloudRain, Ambulance, FileText, Info } from 'lucide-react';
-import { Card, SeverityBadge, EmptyState, LoadingState, ErrorBanner } from '../shared/components/UI';
+import { Bell, Zap, CloudRain, Ambulance, FileText, Info, ArrowRight } from 'lucide-react';
+import {
+  Card,
+  PageHeader,
+  SeverityBadge,
+  EmptyState,
+  LoadingState,
+  ErrorBanner,
+} from '../shared/components/UI';
 import api from '../api/client';
 
 const TYPE_ICONS = {
@@ -39,32 +46,37 @@ export default function AlertsPage() {
 
   return (
     <div className="space-y-4">
-      <div>
-        <h1 className="text-xl font-bold text-[#0B3D5C]">Alerts Inbox</h1>
-        <p className="text-xs text-[#52606D]">Power shutdowns, weather advisories, Green Corridors, and report updates.</p>
-      </div>
+      <PageHeader
+        eyebrow="04 / Inbox"
+        title="Alerts & Notices"
+        description="Power shutdowns, weather advisories, Green Corridors, and report updates."
+      />
 
-      <div className="flex gap-1.5 overflow-x-auto pb-1">
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Filter alerts by type">
         {[
           { key: 'all', label: 'All' },
           { key: 'power', label: 'Power' },
           { key: 'weather', label: 'Weather' },
           { key: 'corridor', label: 'Corridor' },
           { key: 'report', label: 'Report Updates' },
-        ].map((t) => (
-          <button
-            key={t.key}
-            type="button"
-            onClick={() => setFilter(t.key)}
-            className={`px-3 py-1.5 min-h-[38px] rounded-lg text-xs font-medium shrink-0 cursor-pointer border transition-colors ${
-              filter === t.key
-                ? 'bg-[#0B3D5C] text-white border-[#0B3D5C]'
-                : 'bg-white text-[#52606D] border-[#E2E8F0] hover:border-[#0B3D5C]'
-            }`}
-          >
-            {t.label}
-          </button>
-        ))}
+        ].map((t) => {
+          const active = filter === t.key;
+          return (
+            <button
+              key={t.key}
+              type="button"
+              aria-pressed={active}
+              onClick={() => setFilter(t.key)}
+              className={`px-3.5 py-1.5 min-h-[38px] rounded-full text-xs font-semibold shrink-0 cursor-pointer border transition-colors whitespace-nowrap ${
+                active
+                  ? 'bg-primary text-white border-primary'
+                  : 'bg-white text-muted border-border hover:border-primary hover:text-text'
+              }`}
+            >
+              {t.label}
+            </button>
+          );
+        })}
       </div>
 
       <ErrorBanner message={error} onRetry={load} />
@@ -82,35 +94,42 @@ export default function AlertsPage() {
           {alerts.map((a) => {
             const Icon = TYPE_ICONS[a.type] || Bell;
             const isEmergency = a.severity === 'emergency';
+            const isWarning = a.severity === 'warning';
+            const iconBox = isEmergency
+              ? 'bg-emergency-soft text-emergency border-emergency-border'
+              : isWarning
+              ? 'bg-warning-soft text-warning-text border-warning-border'
+              : 'bg-primary-soft text-primary border-primary-soft-border';
             return (
               <Card
                 key={a._id}
-                className={`p-4 space-y-1.5 ${
-                  isEmergency ? 'border-[#F2B8BA] bg-[#FFF8F8]' : ''
-                }`}
+                className={`p-4 space-y-2 ${isEmergency ? 'border-emergency-border bg-[#FFFBFB]' : ''}`}
               >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <Icon
-                      className={`w-4 h-4 shrink-0 ${
-                        isEmergency
-                          ? 'text-[#D64045]'
-                          : a.severity === 'warning'
-                          ? 'text-[#E8A317]'
-                          : 'text-[#0B3D5C]'
-                      }`}
-                      aria-hidden="true"
-                    />
-                    <span className="text-sm font-semibold text-[#17202A]">{a.title}</span>
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div
+                      className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 ${iconBox}`}
+                    >
+                      <Icon className="w-4 h-4" aria-hidden="true" />
+                    </div>
+                    <span className="text-sm font-bold text-text leading-snug">
+                      {a.title}
+                    </span>
                   </div>
                   <SeverityBadge severity={a.severity} />
                 </div>
-                <p className="text-sm text-[#52606D]">{a.body}</p>
-                <div className="flex items-center justify-between text-[11px] text-[#52606D] pt-1">
+                <p className="text-[13.5px] text-muted leading-relaxed m-0 pl-12">
+                  {a.body}
+                </p>
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[11.5px] font-mono tabular-nums text-muted pl-12 pt-1">
                   <span>{new Date(a.createdAt).toLocaleString()}</span>
                   {a.relatedReportId && (
-                    <Link to={`/reports/${a.relatedReportId}`} className="font-semibold text-[#0B3D5C] hover:underline">
+                    <Link
+                      to={`/reports/${a.relatedReportId}`}
+                      className="inline-flex items-center gap-1 font-sans font-semibold text-primary hover:underline no-underline"
+                    >
                       Open report
+                      <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                     </Link>
                   )}
                 </div>

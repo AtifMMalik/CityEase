@@ -1,10 +1,12 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { Plus } from 'lucide-react';
-import { Card, Button, NativeDialog, ErrorBanner, LoadingState } from '../shared/components/UI';
+import { Card, PageHeader, Button, NativeDialog, ErrorBanner, LoadingState } from '../shared/components/UI';
 import { ROLE_LABELS } from '../shared/constants';
+import { useAuth } from '../context/AuthContext';
 import api from '../api/client';
 
 export default function UsersAdminPage() {
+  const { user } = useAuth();
   const [users, setUsers] = useState([]);
   const [depts, setDepts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -50,15 +52,18 @@ export default function UsersAdminPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between gap-2">
-        <div>
-          <h1 className="text-2xl font-bold text-[#0B3D5C]">Users & Roles</h1>
-          <p className="text-sm text-[#52606D]">Manage server-enforced RBAC across citizen and official accounts.</p>
-        </div>
-        <Button onClick={() => setModalOpen(true)}>
-          <Plus className="w-4 h-4" aria-hidden="true" /> Add Official
-        </Button>
-      </div>
+      <PageHeader
+        eyebrow="Administration"
+        title="Users & Roles"
+        description="Manage server-enforced RBAC across citizen and official accounts."
+        action={
+          user?.role === 'super_admin' ? (
+            <Button onClick={() => setModalOpen(true)}>
+              <Plus className="w-4 h-4" aria-hidden="true" /> Add Official
+            </Button>
+          ) : null
+        }
+      />
 
       <ErrorBanner message={error} />
 
@@ -66,33 +71,43 @@ export default function UsersAdminPage() {
         {loading ? (
           <LoadingState label="Loading users..." />
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <caption className="visually-hidden">System users and roles</caption>
-              <thead className="bg-[#F8FAFC] text-xs font-semibold text-[#52606D] uppercase tracking-wider border-b border-[#E2E8F0]">
+          <div
+            tabIndex={0}
+            role="region"
+            aria-label="Users and roles table"
+            className="responsive-table-wrap stack-on-narrow thin-scroll"
+          >
+            <table className="text-left text-sm">
+              <thead className="bg-surface-subtle text-[11px] font-mono font-semibold text-muted uppercase tracking-wider">
                 <tr>
-                  <th scope="col" className="px-4 py-3">Name</th>
-                  <th scope="col" className="px-4 py-3">Contact</th>
-                  <th scope="col" className="px-4 py-3">Role</th>
-                  <th scope="col" className="px-4 py-3">Department</th>
+                  <th scope="col" className="px-5 py-3 border-b border-border">Name</th>
+                  <th scope="col" className="px-5 py-3 border-b border-border">Contact</th>
+                  <th scope="col" className="px-5 py-3 border-b border-border">Role</th>
+                  <th scope="col" className="px-5 py-3 border-b border-border">Department</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E2E8F0]">
+              <tbody>
                 {users.map((u) => (
-                  <tr key={u._id} className="hover:bg-[#F8FAFC]">
-                    <td className="px-4 py-3 font-medium text-[#17202A]">
-                      {u.name}
+                  <tr key={u._id} className="hover:bg-surface-subtle transition-colors">
+                    <td data-label="Name" className="px-5 py-3 font-semibold text-text border-b border-border">
+                      <span>{u.name}</span>
                       {u.isSimulated && (
-                        <span className="ml-1.5 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#EBF2F6] text-[#0B3D5C]">SIM</span>
+                        <span className="ml-2 text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded-md bg-primary-soft border border-primary-soft-border text-primary">
+                          SIM
+                        </span>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-xs text-[#52606D]">{u.email || u.phone || '—'}</td>
-                    <td className="px-4 py-3">
-                      <span className="inline-flex px-2 py-0.5 rounded bg-[#EBF2F6] text-[#0B3D5C] text-xs font-medium">
+                    <td data-label="Contact" className="px-5 py-3 text-xs font-mono text-muted border-b border-border">
+                      {u.email || u.phone || '—'}
+                    </td>
+                    <td data-label="Role" className="px-5 py-3 border-b border-border">
+                      <span className="inline-flex px-2.5 py-0.5 rounded-full bg-primary-soft border border-primary-soft-border text-primary text-xs font-semibold">
                         {ROLE_LABELS[u.role] || u.role}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-xs text-[#52606D]">{u.departmentId?.name || '—'}</td>
+                    <td data-label="Department" className="px-5 py-3 text-xs text-muted border-b border-border">
+                      {u.departmentId?.name || '—'}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -102,28 +117,28 @@ export default function UsersAdminPage() {
       </Card>
 
       <NativeDialog open={modalOpen} onClose={() => setModalOpen(false)} title="Create Official Account" titleId="add-user-title" maxWidth="max-w-md">
-        <form onSubmit={handleCreate} className="space-y-3">
+        <form onSubmit={handleCreate} className="space-y-3.5">
           <div>
-            <label htmlFor="u-name" className="block text-xs font-medium text-[#17202A] mb-1">Full name</label>
-            <input id="u-name" required value={name} onChange={(e) => setName(e.target.value)} className="w-full px-3 py-2 min-h-[40px] rounded-lg border border-[#CBD5E1] text-sm" />
+            <label htmlFor="u-name" className="block text-xs font-semibold text-text mb-1">Full name</label>
+            <input id="u-name" required value={name} onChange={(e) => setName(e.target.value)} className="control-compact w-full" />
           </div>
           <div>
-            <label htmlFor="u-email" className="block text-xs font-medium text-[#17202A] mb-1">Email</label>
-            <input id="u-email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="w-full px-3 py-2 min-h-[40px] rounded-lg border border-[#CBD5E1] text-sm" />
+            <label htmlFor="u-email" className="block text-xs font-semibold text-text mb-1">Email</label>
+            <input id="u-email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="control-compact w-full" />
           </div>
           <div>
-            <label htmlFor="u-pass" className="block text-xs font-medium text-[#17202A] mb-1">Temporary Password</label>
-            <input id="u-pass" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} className="w-full px-3 py-2 min-h-[40px] rounded-lg border border-[#CBD5E1] text-sm" />
+            <label htmlFor="u-pass" className="block text-xs font-semibold text-text mb-1">Temporary Password</label>
+            <input id="u-pass" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} className="control-compact w-full" />
           </div>
           <div>
-            <label htmlFor="u-role" className="block text-xs font-medium text-[#17202A] mb-1">Role</label>
-            <select id="u-role" value={role} onChange={(e) => setRole(e.target.value)} className="w-full px-3 py-2 min-h-[40px] rounded-lg border border-[#CBD5E1] text-sm bg-white">
+            <label htmlFor="u-role" className="block text-xs font-semibold text-text mb-1">Role</label>
+            <select id="u-role" value={role} onChange={(e) => setRole(e.target.value)} className="control-compact w-full">
               {Object.entries(ROLE_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
             </select>
           </div>
           <div>
-            <label htmlFor="u-dept" className="block text-xs font-medium text-[#17202A] mb-1">Department</label>
-            <select id="u-dept" value={departmentId} onChange={(e) => setDepartmentId(e.target.value)} className="w-full px-3 py-2 min-h-[40px] rounded-lg border border-[#CBD5E1] text-sm bg-white">
+            <label htmlFor="u-dept" className="block text-xs font-semibold text-text mb-1">Department</label>
+            <select id="u-dept" value={departmentId} onChange={(e) => setDepartmentId(e.target.value)} className="control-compact w-full">
               <option value="">None</option>
               {depts.map((d) => <option key={d._id} value={d._id}>{d.name}</option>)}
             </select>

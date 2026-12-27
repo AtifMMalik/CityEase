@@ -1,12 +1,39 @@
 import { useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { FileText, CloudOff, RefreshCw, Plus } from 'lucide-react';
-import { Card, StatusBadge, EmptyState, LoadingState, ErrorBanner, Button } from '../shared/components/UI';
+import {
+  FileText,
+  CloudOff,
+  RefreshCw,
+  Plus,
+  CornerDownRight,
+  Copy,
+  Check,
+  BrushCleaning,
+  ShieldAlert,
+  FileWarning,
+  Banknote,
+  ThumbsUp,
+} from 'lucide-react';
+import {
+  Card,
+  PageHeader,
+  StatusBadge,
+  EmptyState,
+  LoadingState,
+  ErrorBanner,
+  Button,
+} from '../shared/components/UI';
 import { getOfflineQueue, removeOfflineReport, buildFormDataFromQueued } from '../shared/offlineQueue';
 import { useAuth } from '../context/AuthContext';
-import { REPORT_TYPE_META } from '../shared/constants';
 import { STRINGS } from '../shared/strings';
 import api from '../api/client';
+
+const TYPE_ICON = {
+  grievance: FileWarning,
+  garbage: BrushCleaning,
+  crime: ShieldAlert,
+  bribery: Banknote,
+};
 
 export default function ReportsPage() {
   const { user, setAuthModalOpen, isOnline } = useAuth();
@@ -15,6 +42,8 @@ export default function ReportsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [filterType, setFilterType] = useState('all');
+  const [strikeClosed, setStrikeClosed] = useState(true);
+  const [copiedId, setCopiedId] = useState('');
   const [retryingId, setRetryingId] = useState(null);
 
   const load = useCallback(async () => {
@@ -45,6 +74,14 @@ export default function ReportsPage() {
     return () => window.removeEventListener('cityease:queue-updated', onQueue);
   }, [load]);
 
+  const handleCopy = (e, trackingId) => {
+    e.preventDefault();
+    e.stopPropagation();
+    navigator.clipboard?.writeText(trackingId).catch(() => {});
+    setCopiedId(trackingId);
+    setTimeout(() => setCopiedId((prev) => (prev === trackingId ? '' : prev)), 1500);
+  };
+
   const handleRetryOne = async (entry) => {
     if (!user) {
       setAuthModalOpen(true);
@@ -66,7 +103,7 @@ export default function ReportsPage() {
   if (!user) {
     return (
       <div className="space-y-4">
-        <h1 className="text-2xl font-bold tracking-tight text-[#151618]">My Reports</h1>
+        <PageHeader eyebrow="Tracking" title="My Reports" />
         <EmptyState
           icon={FileText}
           title="Sign in to view your reports"
@@ -79,63 +116,79 @@ export default function ReportsPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between gap-2">
-        <div>
-          <div className="text-xs font-mono text-[#5C5952]">02 /</div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#151618] m-0">My Reports</h1>
-        </div>
-        <Link
-          to="/report/grievance"
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-full bg-[#BA5E3E] text-white text-xs font-semibold hover:bg-[#A44F32] no-underline"
-        >
-          <Plus className="w-4 h-4" aria-hidden="true" /> New
-        </Link>
-      </div>
-
-      {/* Type filter pills */}
-      <div className="flex gap-1.5 overflow-x-auto pb-1">
-        {[
-          { key: 'all', label: 'All' },
-          { key: 'grievance', label: 'Grievance' },
-          { key: 'garbage', label: 'CleanSpot' },
-          { key: 'crime', label: 'Crime' },
-          { key: 'bribery', label: 'Bribery' },
-        ].map((t) => (
-          <button
-            key={t.key}
-            type="button"
-            onClick={() => setFilterType(t.key)}
-            className={`px-3.5 py-1.5 min-h-[38px] rounded-full text-xs font-medium shrink-0 cursor-pointer border transition-colors ${
-              filterType === t.key
-                ? 'bg-[#151618] text-white border-[#151618]'
-                : 'bg-[#FAF9F5] text-[#3D3A34] border-[#D5D0C5] hover:border-[#151618]'
-            }`}
+      <PageHeader
+        eyebrow="Tracking"
+        title="My Reports"
+        description="Follow every submitted grievance, CleanSpot, and SafeReport."
+        action={
+          <Link
+            to="/report/grievance"
+            className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[40px] rounded-xl bg-tile-1 text-white text-xs sm:text-[13px] font-semibold hover:bg-tile-1-hover no-underline shadow-[0_1px_2px_rgba(0,0,0,0.2)] transition-colors"
           >
-            {t.label}
-          </button>
-        ))}
+            <Plus className="w-4 h-4" aria-hidden="true" /> New
+          </Link>
+        }
+      />
+
+      {/* Dub-style Filter + Display row */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter reports by category">
+          {[
+            { key: 'all', label: 'All' },
+            { key: 'grievance', label: 'Grievance' },
+            { key: 'garbage', label: 'CleanSpot' },
+            { key: 'crime', label: 'Crime' },
+            { key: 'bribery', label: 'Bribery' },
+          ].map((t) => {
+            const active = filterType === t.key;
+            return (
+              <button
+                key={t.key}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setFilterType(t.key)}
+                className={`px-3 py-1.5 min-h-[36px] rounded-full text-xs font-semibold shrink-0 cursor-pointer border transition-colors whitespace-nowrap ${
+                  active
+                    ? 'bg-primary text-white border-primary'
+                    : 'bg-surface text-muted border-border hover:border-border-strong hover:text-text'
+                }`}
+              >
+                {t.label}
+              </button>
+            );
+          })}
+        </div>
+
+        <label className="inline-flex items-center gap-1.5 text-xs font-medium text-muted cursor-pointer">
+          <input
+            type="checkbox"
+            checked={strikeClosed}
+            onChange={(e) => setStrikeClosed(e.target.checked)}
+            className="w-3.5 h-3.5 accent-primary"
+          />
+          Strike closed
+        </label>
       </div>
 
       <ErrorBanner message={error} onRetry={load} />
 
-      {/* Offline Queue Items */}
       {offlineItems.length > 0 && (
         <section aria-label="Queued offline reports" className="space-y-2">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-[#7A520B]">
+          <h2 className="text-[11px] font-mono font-semibold uppercase tracking-wider text-warning-text m-0">
             Queued Offline ({offlineItems.length})
           </h2>
           {offlineItems.map((entry) => (
-            <Card key={entry.localId} className="p-3.5 border-[#E6D4AD] bg-[#F5EBD4]">
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#7A520B]">
-                    <CloudOff className="w-3.5 h-3.5" aria-hidden="true" />
+            <Card key={entry.localId} className="p-4 border-warning-border bg-warning-soft">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-warning-text">
+                    <CloudOff className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                     {STRINGS.offline.notSentYet}
                   </span>
-                  <div className="text-sm font-semibold text-[#151618] mt-0.5">
+                  <div className="text-sm font-semibold text-text mt-0.5 truncate">
                     {entry.fields?.title || 'Queued report'}
                   </div>
-                  <div className="text-xs text-[#5C5952]">
+                  <div className="text-xs text-muted mt-0.5">
                     {entry.fields?.type} · Saved {new Date(entry.createdAt).toLocaleString()}
                   </div>
                 </div>
@@ -144,6 +197,7 @@ export default function ReportsPage() {
                   variant="secondary"
                   loading={retryingId === entry.localId}
                   onClick={() => handleRetryOne(entry)}
+                  className="shrink-0"
                 >
                   <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
                   {STRINGS.offline.retry}
@@ -164,35 +218,73 @@ export default function ReportsPage() {
           action={
             <Link
               to="/report/grievance"
-              className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl bg-[#BA5E3E] text-white text-sm font-medium no-underline"
+              className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl bg-tile-1 hover:bg-tile-1-hover text-white text-sm font-semibold no-underline transition-colors"
             >
               File your first report
             </Link>
           }
         />
       ) : (
-        <div className="space-y-2.5 overflow-x-clip px-1">
-          {reports.map((r) => (
-            <Link
-              key={r._id}
-              to={`/reports/${r._id}`}
-              className="ticket-card px-5 py-4 flex items-center justify-between gap-3 no-underline"
-            >
-              <div className="min-w-0">
-                <div className="flex items-center gap-2 mb-0.5">
-                  <span className="text-[14px] font-bold font-mono text-[#151618]">#{r.trackingId}</span>
-                  <span className="text-[10px] font-medium text-[#5C5952] uppercase tracking-wider">
-                    {REPORT_TYPE_META[r.type]?.label || r.type}
+        <div className="dub-list">
+          {reports.map((r) => {
+            const Icon = TYPE_ICON[r.type] || FileWarning;
+            const isClosed = r.status === 'resolved' || r.status === 'rejected';
+            const struck = strikeClosed && isClosed;
+            const copied = copiedId === r.trackingId;
+            const count = r.supporterCount || (r.supporters?.length || 1);
+            return (
+              <Link
+                key={r._id}
+                to={`/reports/${r._id}`}
+                className={`dub-row px-4 py-3.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 no-underline ${
+                  isClosed ? 'dub-row-closed' : ''
+                }`}
+              >
+                <div className="flex items-center gap-3 min-w-0 flex-1">
+                  <div className="w-9 h-9 rounded-full bg-surface-muted border border-border flex items-center justify-center shrink-0 text-primary">
+                    <Icon className="w-4 h-4" aria-hidden="true" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5">
+                      <span
+                        className={`font-mono text-[13px] font-bold tabular-nums truncate ${
+                          struck ? 'dub-struck' : 'text-text'
+                        }`}
+                      >
+                        cityease/{r.trackingId}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={(e) => handleCopy(e, r.trackingId)}
+                        aria-label={`Copy tracking ID ${r.trackingId}`}
+                        className="w-6 h-6 rounded-full hover:bg-surface-muted flex items-center justify-center text-muted hover:text-text cursor-pointer shrink-0 transition-colors"
+                      >
+                        {copied ? <Check className="w-3 h-3 text-[#10B981]" /> : <Copy className="w-3 h-3" />}
+                      </button>
+                    </div>
+                    <div className="flex items-center gap-1.5 text-xs text-muted min-w-0 mt-0.5">
+                      <CornerDownRight className="w-3 h-3 shrink-0 opacity-70" aria-hidden="true" />
+                      <span className={`truncate ${struck ? 'line-through decoration-border-strong' : 'text-text/85 font-medium'}`}>
+                        {r.title}
+                      </span>
+                      <span className="hidden sm:inline text-border-strong">·</span>
+                      <span className="hidden sm:inline truncate shrink-0">
+                        {r.departmentId?.name || 'Assigned Dept'}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0 ml-auto">
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-border bg-surface-subtle text-[11px] font-mono font-semibold text-text tabular-nums">
+                    <ThumbsUp className="w-3 h-3 text-muted" aria-hidden="true" />
+                    {count}
                   </span>
+                  <StatusBadge status={r.status} />
                 </div>
-                <div className="text-[13px] font-medium text-[#3D3A34] truncate">{r.title}</div>
-                <div className="text-[11px] text-[#5C5952] mt-1">
-                  {r.departmentId?.name || 'Assigned Department'} · {new Date(r.createdAt).toLocaleDateString()}
-                </div>
-              </div>
-              <StatusBadge status={r.status} />
-            </Link>
-          ))}
+              </Link>
+            );
+          })}
         </div>
       )}
     </div>
