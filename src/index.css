@@ -1,0 +1,216 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+@theme {
+  --color-primary: #0B3D5C;
+  --color-primary-hover: #082F47;
+  --color-primary-soft: #EBF2F6;
+  --color-accent: #0F9D8A;
+  --color-accent-hover: #0B8071;
+  --color-accent-soft: #E6F6F3;
+  --color-terracotta: #BA5E3E;
+  --color-sage: #4F7566;
+  --color-navy: #1C294A;
+  --color-sand: #EAE5D9;
+  --color-warning: #E8A317;
+  --color-warning-soft: #FDF5E3;
+  --color-emergency: #D64045;
+  --color-emergency-hover: #B83236;
+  --color-emergency-soft: #FCEBEC;
+  --color-bg: #F7F9FA;
+  --color-surface: #FFFFFF;
+  --color-border: #E2E8F0;
+  --color-text: #17202A;
+  --color-muted: #52606D;
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --radius-card: 8px;
+}
+
+:root {
+  color-scheme: light;
+  --primary: #0B3D5C;
+  --accent: #0F9D8A;
+  --warning: #E8A317;
+  --emergency: #D64045;
+  --bg: #F7F9FA;
+  --surface: #FFFFFF;
+  --border: #E2E8F0;
+  --text: #17202A;
+  --muted: #52606D;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#root {
+  min-height: 100svh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Native dialog scroll containment per Modern Web Guidance */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  background: rgba(11, 61, 92, 0.42);
+  backdrop-filter: blur(2px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Perforated ticket-style report card */
+.ticket-card {
+  position: relative;
+  background: #FFFFFF;
+  border: 1px dashed #CBD5E1;
+  border-radius: 6px;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+.ticket-card:hover {
+  border-color: #0B3D5C;
+  background: #FBFDFE;
+}
+.ticket-card::before,
+.ticket-card::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: #F7F9FA;
+  border: 1px dashed #CBD5E1;
+  pointer-events: none;
+}
+.ticket-card::before {
+  left: -8px;
+  border-left-color: transparent;
+  border-top-color: transparent;
+  transform: translateY(-50%) rotate(-45deg);
+}
+.ticket-card::after {
+  right: -8px;
+  border-right-color: transparent;
+  border-bottom-color: transparent;
+  transform: translateY(-50%) rotate(-45deg);
+}
+
+/* Subtle tactile hover for bento cards */
+.bento-tile {
+  transition: transform 160ms ease, filter 160ms ease;
+}
+.bento-tile:hover {
+  transform: translateY(-1px);
+  filter: brightness(0.97);
+}
+.bento-tile:active {
+  transform: translateY(0px) scale(0.99);
+}
+
+/* Consistent accessible focus rings */
+:where(a:any-link, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid #0B3D5C;
+  outline-offset: 2px;
+}
+
+/* Visually hidden helper for screen readers & skip links */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.skip-link:focus {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 9999;
+  background: #0B3D5C;
+  color: #FFFFFF;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* Clean minimum touch target utility */
+.tap-target {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/* Leaflet overrides so tiles & controls behave neatly inside app chrome */
+.leaflet-container {
+  font-family: "Inter", system-ui, sans-serif;
+  z-index: 1;
+  background: #eef2f5;
+}
+
+.leaflet-control-attribution {
+  font-size: 10px !important;
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Subtle pulsing marker for active ambulance */
+@keyframes ambulance-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(214, 64, 69, 0.55);
+  }
+  70% {
+    box-shadow: 0 0 0 18px rgba(214, 64, 69, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(214, 64, 69, 0);
+  }
+}
+
+.ambulance-marker {
+  animation: ambulance-pulse 1.8s infinite;
+}
+
+/* Subtle muted light styling for OpenStreetMap hotspot tiles (no API key needed) */
+.hotspot-light-tiles {
+  filter: saturate(0.28) brightness(1.06) contrast(0.92);
+}
+
+/* Compact scrollbar for dashboard tables & drawers */
+.thin-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.thin-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.thin-scroll::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 999px;
+}
